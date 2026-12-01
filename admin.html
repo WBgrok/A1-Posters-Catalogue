@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Volunteers — A1 Posters Catalogue</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="config.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <h1>Volunteer Mode</h1>
+    <p class="tagline"><a href="index.html">Back to the catalogue</a></p>
+  </header>
+
+  <main>
+    <section class="panel" aria-live="polite">
+      <h2>Stock admin</h2>
+      <p id="status">Enter the volunteer PIN to continue.</p>
+
+      <form id="pin-form" class="pin-form">
+        <label for="pin">Volunteer PIN</label>
+        <input id="pin" name="pin" type="password" autocomplete="current-password" required>
+        <button type="submit">Unlock</button>
+      </form>
+    </section>
+
+    <section id="admin-list" class="admin-list" aria-label="Poster stock list"></section>
+  </main>
+</body>
+</html>

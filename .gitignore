@@ -1,0 +1,7 @@
+# Raw, unzipped XLSX export — retained locally but never committed.
+raw_export/
+
+# Local/editor noise
+.DS_Store
+Thumbs.db
+*.swp

@@ -3,55 +3,106 @@
 ## Status
 
 - [x] Read `AGENTS.md`.
-- [ ] Resolve the open decisions below.
-- [ ] Complete work phase by phase, in order.
-- [ ] Obtain explicit confirmation before changing the live Google Sheet or deploying updates.
+- [x] Moved the unzipped XLSX internals to `raw_export/` and added it to `.gitignore`; files remain on disk locally.
+- [x] Confirmed the main data and design decisions (see below).
+- [x] Added a minimal GitHub Pages stub (`index.html`, `admin.html`, `config.js`, CSS/JS, `assets/posters/`).
+- [ ] Commit and push the stub, then enable GitHub Pages.
+- [ ] Resolve the few remaining research/formatting details before finalising the migration CSV.
+- [ ] Obtain explicit confirmation before changing the live Google Sheet or deploying the Apps Script API.
 
-No live data has been modified during planning.
+No live data has been modified during planning. The volunteer password has been supplied separately and must be entered directly into Apps Script Script Properties — it must never appear in this file, the frontend, `gas/Code.gs`, Git history, or any committed document.
+
+## Confirmed decisions
+
+- Target tab is `Sheet1`.
+- Volunteer view is a separate `admin.html`, linked from the public page but password-protected by the API.
+- No `Size` column is needed; omit it from the target schema and CSV.
+- The `℗` mark is this batch's sticker. Use `Sticker Number = P` for every poster and leave `Sticker Colour` blank for now.
+  - Public badge format should be `Ask at the desk for: P`.
+  - If colour stickers are introduced later, the format can become `[Colour] #[Number]`.
+  - Colour filter chips should be hidden until at least one colour value exists.
+- Default `Quantity` is `1`, with these exceptions:
+  - `Brides` = `2`
+  - `MadFabulous` = `2`
+  - `The Last King` = `3`
+- The following are already out of stock and must be set to `Quantity = 0`:
+  - `La sonnambula (Royal Ballet)`
+  - `How to blow up a pipeline (approx)`
+  - `Hit Pig` / `Hitpig!`
+  - `Stitch head`
+  - `Lilo & Stitch`
+  - `NT Live - The Fifth Step (approx)` / `The Fifth Step`
+- `The audience` is excluded from this catalogue; do not add it.
+- Titles should be normalised appropriately for public display; record each change in the review list.
+- `Image URL` values use relative paths such as `assets/posters/<slug>.jpg`, so they work on any GitHub Pages URL.
+- `Year` must be researched and populated using web searches before import.
+- Raw export files stay on disk under `raw_export/` but are ignored by Git.
+- A tiny public `config.js` stub is the editable place for the future Apps Script URL; it contains no secrets.
+
+## Remaining questions
+
+- [ ] Should the `℗`/`P` sticker also appear in `Public Notes`, or only as the sticker badge?
+- [ ] Where meaningful parentheticals exist, confirm whether they become `Public Notes` (for example “poster has more text”) or are dropped from the normalised title.
+- [ ] Confirm how uncertain/multiple release years (remakes, live recordings, tours) should be recorded.
+- [ ] Supply the deployed Apps Script Web App URL later; until then the stub runs in placeholder mode.
 
 ## Audit notes from the local export
 
-- The workbook contains `Sheet1`, `Sheet2`, and `Print Catalogue`; `AGENTS.md` refers to the target tab as `Sheet 1`. Confirm the exact live tab name before writing Apps Script.
+- Ignored source files are now under `raw_export/`.
+- The workbook contains `Sheet1`, `Sheet2`, and `Print Catalogue`.
 - `Sheet1` has headers `Title` and `Image`, plus 58 title rows (rows 2–59). Row 12 is blank.
-- `drawing1.xml` and `drawing1.xml.rels` map 57 floating images to title rows. Images use non-sequential filenames (`image1.png`–`image57.png`), so image mapping must come from drawing anchors, not filename order.
-- `xl/media/` contains 57 PNGs totalling roughly 68 MB. They must be converted and compressed before web use.
-- `Print Catalogue` contains 57 cleaned-up titles and can help normalise obvious capitalisation/spelling issues, but `Sheet1` remains the source of truth.
+- `raw_export/xl/drawings/drawing1.xml` and `raw_export/xl/drawings/_rels/drawing1.xml.rels` map 57 floating images to title rows. Images use non-sequential filenames (`image1.png`–`image57.png`), so mapping must come from drawing anchors, not filename order.
+- `raw_export/xl/media/` contains 57 PNGs totalling roughly 68 MB. They must be converted and compressed before web use.
+- `Print Catalogue` contains 57 cleaned-up titles and can help normalise display titles, but `Sheet1` remains the source of truth.
 - `Sheet2` is a generated/sorted helper view, not an authoritative data source.
-- The export contains no year, quantity, sticker colour/number, size, or notes. These values cannot be safely invented.
+- The export contains no year, quantity, sticker, or notes data; confirmed values are listed above.
 
-## Open decisions — answer before migration
+## Phase 0 — Put the stub online
 
-- [ ] Confirm the live tab name: `Sheet1` or `Sheet 1`.
-- [ ] Confirm the final GitHub Pages base URL for `Image URL` values (or approve relative `assets/posters/...` paths).
-- [ ] Supply or confirm sticker colour and sticker number for each poster.
-- [ ] Confirm starting quantities and whether quantity `1` is a safe default for every in-stock poster.
-- [ ] Decide whether missing `Year`, `Size`, and `Public Notes` can be left blank.
-- [ ] Confirm one shared volunteer password/PIN stored as `ADMIN_PASSWORD` in Apps Script Script Properties.
-- [ ] Confirm whether volunteer mode is embedded in `index.html` or placed in `admin.html`.
-- [ ] Confirm whether the raw unzipped export should be moved into `raw_export/` before being ignored by Git.
+- [x] Create `index.html` as the public placeholder page.
+- [x] Create `admin.html` as the separate volunteer placeholder page.
+- [x] Create `config.js` with editable, non-secret settings and `useStubData: true`.
+- [x] Create `styles.css`, `app.js`, and `admin.js`.
+- [x] Create `assets/posters/.gitkeep` so the image folder exists.
+- [ ] Run `git add -A && git commit -m "Add catalogue stub and ignore raw export"`.
+- [ ] Run `git push origin main`.
+- [ ] In GitHub, open **Settings → Pages → Build and deployment**.
+- [ ] Set **Source = Deploy from a branch**, **Branch = main**, **Folder = / (root)**, then save.
+- [ ] Wait for the Pages build and open `https://wbgrok.github.io/A1-Posters-Catalogue/`.
+- [ ] Confirm both `/` and `/admin.html` load the dark placeholder screens.
+- [ ] Later, replace `config.js` → `apiUrl` with the Apps Script Web App URL and set `useStubData: false`; push to update the site.
 
-## Phase 1 — Audit, extract, and prepare migration data
+## Phase 1 — Audit, extract, research, and prepare migration data
 
-- [ ] Write a small repeatable extraction script that parses `sharedStrings.xml`, `worksheets/sheet1.xml`, `drawings/drawing1.xml`, and the drawing relationships.
+- [ ] Write a small repeatable extraction script that parses:
+  - `raw_export/xl/sharedStrings.xml`
+  - `raw_export/xl/worksheets/sheet1.xml`
+  - `raw_export/xl/drawings/drawing1.xml`
+  - `raw_export/xl/drawings/_rels/drawing1.xml.rels`
 - [ ] Produce an intermediate title-to-image map keyed by spreadsheet row, explicitly flagging blank row 12 and any missing or duplicate images.
-- [ ] Compare `Sheet1` titles with `Print Catalogue` and list proposed normalisations for review; do not silently rewrite titles.
-- [ ] Convert all 57 mapped PNGs to web JPEGs in `assets/posters/`:
+- [ ] Reconcile the out-of-stock list against extracted titles; do not include `The audience`.
+- [ ] Compare `Sheet1` titles with `Print Catalogue` and write the normalised display title for each row.
+- [ ] Research every poster title on the web to determine its release year; keep a private source/uncertainty log such as `migration/year_sources.csv`.
+- [ ] Flag remakes, live recordings, and touring productions where a single year may be ambiguous.
+- [ ] Convert all mapped PNGs to web JPEGs in `assets/posters/`:
   - preserve aspect ratio;
   - `max-width: 640px`;
   - target roughly 40–100 KB per image;
-  - use clean, predictable filenames derived from stable titles/slugs;
+  - use clean, predictable filenames derived from stable normalised titles/slugs;
   - keep the image-map record linking each output file back to its source row.
 - [ ] Visually spot-check a sample of converted images against title rows to catch anchor mistakes.
 - [ ] Generate `migration/sheet1_import.csv` with exactly these columns:
-  `Title`, `Year`, `Quantity`, `In Stock`, `Sticker Colour`, `Sticker Number`, `Size`, `Image URL`, `Public Notes`.
-- [ ] Populate `In Stock` consistently with `Quantity > 0`; leave internal-only columns out of the public CSV.
-- [ ] Validate the CSV: expected row count, non-empty titles, valid image paths/URLs, integer quantities, and unique `Sticker Colour` + `Sticker Number` combinations.
-- [ ] Add `.gitignore` rules for the raw unzipped export internals (preferably after moving them to `raw_export/`).
-- [ ] Present the CSV, image map, and normalisation list for review before any live import.
+  `Title`, `Year`, `Quantity`, `In Stock`, `Sticker Colour`, `Sticker Number`, `Image URL`, `Public Notes`.
+- [ ] Populate `In Stock` consistently with `Quantity > 0`.
+- [ ] Apply the confirmed quantity overrides and out-of-stock values; do not leave duplicates or blank quantities.
+- [ ] Set `Sticker Number` to `P` on every row and leave `Sticker Colour` blank unless later instructed.
+- [ ] Decide the `Public Notes` treatment for the `P` sticker and parenthetical title details.
+- [ ] Validate the CSV: expected row count, non-empty titles, valid relative image paths, integer quantities, and consistent `P` sticker values.
+- [ ] Present the CSV, image map, normalised titles, and year research for review before any live import.
 
 ## Phase 2 — Build the Google Apps Script API
 
-- [ ] Create `gas/Code.gs` using a named target sheet resolved from the confirmed tab name.
+- [ ] Create `gas/Code.gs` using the confirmed target sheet name `Sheet1`.
 - [ ] Implement `doGet(e)`:
   - return only whitelisted public fields;
   - include only rows with `Quantity > 0`;
@@ -59,7 +110,7 @@ No live data has been modified during planning.
   - use `CacheService` with a five-minute TTL;
   - return JSON via `ContentService.createTextOutput(...).setMimeType(...JSON)`.
 - [ ] Implement `doPost(e)` accepting `text/plain;charset=utf-8` JSON payloads.
-- [ ] Verify the supplied password server-side against `PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD')`.
+- [ ] Verify the supplied password server-side against `PropertiesService.getScriptProperties().getProperty('ADMIN_PASSWORD')`; never hardcode or commit it.
 - [ ] Support actions:
   - `getStaffPosters` — whitelisted fields including out-of-stock rows;
   - `adjustStock` — `-1` / `+1`, never below zero;
@@ -74,14 +125,15 @@ No live data has been modified during planning.
 
 ## Phase 3 — Build the GitHub Pages frontend
 
-- [ ] Add `index.html`, `styles.css`, and `app.js` with no frameworks or build step.
-- [ ] Configure the Apps Script Web App URL in a non-secret frontend config value.
+- [ ] Replace the public stub in `app.js` with API loading, search, filtering, grid, and modal.
+- [ ] Replace the volunteer stub in `admin.js` with PIN entry and stock/edit actions.
 - [ ] Build a dark, high-contrast, mobile-first layout suitable for dim foyers.
 - [ ] Render a responsive poster grid using `loading="lazy"`.
 - [ ] Add instant client-side search across title, year, sticker code, and public notes.
-- [ ] Generate sticker-colour filter chips from the API response; support “All”.
-- [ ] Add a tap-to-enlarge modal showing the poster and **“Ask at the desk for: [Colour] #[Number]”**.
-- [ ] Add Volunteer Mode:
+- [ ] Generate sticker-colour filter chips only when colour values exist; currently hide them.
+- [ ] Add a tap-to-enlarge modal showing the poster and **“Ask at the desk for: P”**.
+- [ ] Add an unobtrusive “Volunteers” link to `admin.html`.
+- [ ] In `admin.html`, implement Volunteer Mode:
   - password prompt sent directly to the Apps Script API;
   - no password in source, URLs, logs, or persistent browser storage;
   - `-1` / `+1` stock controls;
@@ -95,31 +147,31 @@ No live data has been modified during planning.
 
 ## Phase 4 — Deployment and handoff
 
-- [ ] Enable GitHub Pages for the repository and confirm the public URL.
-- [ ] Set `ADMIN_PASSWORD` under Apps Script **Project Settings → Script Properties**.
+- [ ] Confirm GitHub Pages is serving the root `index.html` and `admin.html`.
+- [ ] Manually set `ADMIN_PASSWORD` under Apps Script **Project Settings → Script Properties**; do not paste it into repository files.
 - [ ] Deploy the Web App with **Execute as: Me** and **Who has access: Anyone**.
-- [ ] Update the frontend config with the deployed Apps Script URL.
-- [ ] Verify that deploying changes uses **Deploy → Manage deployments → Edit → New version → Deploy**, preserving the existing URL.
-- [ ] Import the reviewed CSV into the live `Sheet 1` only after confirmation.
+- [ ] Update `config.js` → `apiUrl` with the deployed Apps Script URL and set `useStubData: false`; push the change.
+- [ ] Verify that deploying code changes uses **Deploy → Manage deployments → Edit → New version → Deploy**, preserving the existing URL.
+- [ ] Import the reviewed CSV into `Sheet1` only after confirmation.
 - [ ] Verify committee leads can still open and inspect the private sheet directly.
 - [ ] Confirm the sheet is not published to the web.
 - [ ] Test the public flow from a QR-code-sized mobile browser:
   - in-stock posters appear;
   - quantity `0` posters are hidden;
-  - search and colour filters work;
-  - sticker badge is readable.
-- [ ] Test the volunteer flow:
+  - search works;
+  - the `P` sticker badge is readable.
+- [ ] Test the volunteer flow from `admin.html`:
   - wrong PIN is rejected;
   - correct PIN loads admin data;
   - stock changes persist and appear publicly after cache refresh;
   - stale-title writes are rejected.
 - [ ] Confirm no secret, raw export file, or internal spreadsheet column is committed or exposed by `doGet`.
-- [ ] Write `README.md` with setup, deployment, password rotation, cache behaviour, troubleshooting, and volunteer instructions.
+- [ ] Expand `README.md` into full setup, deployment, password rotation, cache behaviour, troubleshooting, and volunteer instructions.
 - [ ] Generate/update the foyer QR code to point to the final GitHub Pages URL.
 
 ## Definition of done
 
-- [ ] Patrons can browse, search, filter, and identify the exact rack sticker without signing in.
+- [ ] Patrons can browse, search, and identify the exact `P` sticker without signing in.
 - [ ] Volunteers can update stock and edit entries from a phone using the server-side PIN.
 - [ ] The sheet stays private; only whitelisted columns reach the browser.
 - [ ] Concurrent writes are locked and validated.
