@@ -4,13 +4,15 @@
 
 The site uses a hybrid of two free Google services:
 
-- Public reads come from a **published `Sheet1` CSV**.
-- Volunteer “Give one away” writes go through a small **Google Apps Script web app**.
+- Public reads come from the **same Apps Script web app** via `doGet`, so quantity changes appear immediately.
+- Volunteer “Give one away” writes go through `doPost`.
+- The published `Sheet1` CSV and local import CSV are fallbacks only.
 - There is no client-side PIN storage, no database, and no paid service.
 
 ```text
-Public site ── reads ──> published Sheet1 CSV
+Public site ── GET ──> Apps Script ── reads ──> Sheet1
 Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
+Published CSV = fallback only
 ```
 
 The published CSV URL and Apps Script URL are public configuration in `config.js`. The shared PIN is stored only as `BOX_OFFICE_TOKEN` in Apps Script Script Properties.
@@ -36,11 +38,13 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Created and deployed `gas/Code.gs` for one-click quantity reduction.
 - [x] Set `BOX_OFFICE_TOKEN` in Apps Script Script Properties.
 - [x] Added `apiUrl` to `config.js`.
-- [x] Added PIN unlock, poster list, search, refresh, and “Give one away” buttons to `admin.html`/`admin.js`.
+- [x] Added PIN unlock, poster list, search, Hide unavailable, refresh, and “Give one away” buttons to `admin.html`/`admin.js`; wrong PIN shows a prominent error.
+- [x] Added live JSON reads to `doGet` and switched both pages off the lagging published CSV.
 - [x] Added `gas/Code.gs`, favicon, and Apps Script setup notes to documentation.
 
 ## Remaining checks
 
+- [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so `doGet` serves live JSON.
 - [ ] Commit and push the latest changes.
 - [ ] Open `admin.html` on a phone:
   - enter the PIN;

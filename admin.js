@@ -9,6 +9,7 @@
   const status = document.getElementById('status');
   const stockPanel = document.getElementById('stock-panel');
   const posterSearch = document.getElementById('poster-search');
+  const hideUnavailable = document.getElementById('hide-unavailable');
   const refreshStock = document.getElementById('refresh-stock');
   const stockList = document.getElementById('stock-list');
 
@@ -16,14 +17,21 @@
   const openSheet = document.getElementById('open-sheet');
   const sheetStatus = document.getElementById('sheet-status');
 
-  if (!pinForm || !pinInput || !unlockButton || !status || !stockPanel || !posterSearch || !refreshStock || !stockList) {
+  if (!pinForm || !pinInput || !unlockButton || !status || !stockPanel || !posterSearch || !hideUnavailable || !refreshStock || !stockList) {
     return;
   }
 
   const state = {
     pin: '',
-    posters: []
+    posters: [],
+    hideUnavailable: false
   };
+
+  function setStatus(message, isError) {
+    status.textContent = message;
+    status.classList.toggle('status-error', Boolean(isError));
+    status.setAttribute('role', isError ? 'alert' : 'status');
+  }
 
   function parseCSV(text) {
     const rows = [];
@@ -109,6 +117,9 @@
     stockList.replaceChildren();
 
     const visible = state.posters.filter(function (poster) {
+      if (state.hideUnavailable && poster.quantity === 0) {
+        return false;
+      }
       if (!term) {
         return true;
       }
@@ -156,19 +167,33 @@
   }
 
   async function loadStock() {
-    const url = config.dataUrl || config.localFallback;
-    if (!url) {
-      status.textContent = 'No data URL configured in config.js.';
-      return;
-    }
-
     refreshStock.disabled = true;
     try {
-      const response = await fetch(url, { cache: 'no-store' });
-      if (!response.ok) {
-        throw new Error('Request failed with status ' + response.status);
+      let records;
+
+      if (config.apiUrl) {
+        const response = await fetch(config.apiUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('Request failed with status ' + response.status);
+        }
+        const result = await response.json();
+        if (!result.ok) {
+          throw new Error(result.error || 'API error');
+        }
+        records = result.posters || [];
+      } else {
+        const url = config.dataUrl || config.localFallback;
+        if (!url) {
+          setStatus('No data URL configured in config.js.', true);
+          return;
+        }
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('Request failed with status ' + response.status);
+        }
+        records = parseCSV(await response.text());
       }
-      const records = parseCSV(await response.text());
+
       state.posters = records.map(function (record) {
         return {
           title: record.Title || '',
@@ -181,9 +206,9 @@
         return a.title.localeCompare(b.title);
       });
       renderStock();
-      status.textContent = 'Unlocked. ' + state.posters.length + ' posters loaded.';
+      setStatus('Unlocked. ' + state.posters.length + ' posters loaded live from the Sheet.');
     } catch (error) {
-      status.textContent = 'Could not load stock: ' + error.message;
+      setStatus('Could not load stock: ' + error.message, true);
     } finally {
       refreshStock.disabled = false;
     }
@@ -191,12 +216,12 @@
 
   async function giveAway(poster, button) {
     if (!config.apiUrl) {
-      status.textContent = 'No Apps Script URL configured in config.js.';
+      setStatus('No Apps Script URL configured in config.js.', true);
       return;
     }
 
     button.disabled = true;
-    status.textContent = 'Updating ' + poster.title + '…';
+    setStatus('Updating ' + poster.title + '…');
 
     try {
       const response = await fetch(config.apiUrl, {
@@ -211,8 +236,6 @@
       const result = await response.json();
 
       if (!result.ok) {
-        status.textContent = 'Could not update: ' + result.error;
-
         if (result.error === 'Invalid PIN') {
           state.pin = '';
           pinInput.value = '';
@@ -220,15 +243,19 @@
           unlockButton.disabled = false;
           unlockButton.textContent = 'Unlock';
           stockPanel.hidden = true;
+          setStatus('Incorrect PIN. Please try again.', true);
+          pinInput.focus();
+        } else {
+          setStatus('Could not update: ' + result.error, true);
         }
         return;
       }
 
       poster.quantity = result.quantity;
       renderStock();
-      status.textContent = 'Done. ' + poster.title + ' is now quantity ' + result.quantity + '.';
+      setStatus('Done. ' + poster.title + ' is now quantity ' + result.quantity + '.');
     } catch (error) {
-      status.textContent = 'Could not update: ' + error.message;
+      setStatus('Could not update: ' + error.message, true);
     } finally {
       if (button.isConnected) {
         button.disabled = false;
@@ -241,7 +268,8 @@
 
     const pin = pinInput.value.trim();
     if (!pin) {
-      status.textContent = 'Enter the PIN first.';
+      setStatus('Enter the PIN first.', true);
+      pinInput.focus();
       return;
     }
 
@@ -249,11 +277,17 @@
     pinInput.value = '';
     pinForm.hidden = true;
     stockPanel.hidden = false;
-    status.textContent = 'Loading stock…';
+    setStatus('Loading stock…');
     loadStock();
   });
 
   posterSearch.addEventListener('input', renderStock);
+
+  hideUnavailable.addEventListener('change', function () {
+    state.hideUnavailable = hideUnavailable.checked;
+    renderStock();
+  });
+
   refreshStock.addEventListener('click', loadStock);
 
   if (sheetInput && openSheet && sheetStatus) {

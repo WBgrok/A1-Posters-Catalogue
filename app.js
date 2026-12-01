@@ -291,23 +291,35 @@
   }
 
   async function load() {
-    const usingFallback = !config.dataUrl;
-    const url = config.dataUrl || config.localFallback;
-
-    if (!url) {
-      status.textContent = 'No data URL configured. Add dataUrl to config.js.';
-      return;
-    }
-
     refreshButton.disabled = true;
     status.textContent = 'Loading posters…';
 
     try {
-      const response = await fetch(url, { cache: 'no-store' });
-      if (!response.ok) {
-        throw new Error('Request failed with status ' + response.status);
+      let records;
+
+      if (config.apiUrl) {
+        const response = await fetch(config.apiUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('Request failed with status ' + response.status);
+        }
+        const result = await response.json();
+        if (!result.ok) {
+          throw new Error(result.error || 'API error');
+        }
+        records = result.posters || [];
+      } else {
+        const url = config.dataUrl || config.localFallback;
+        if (!url) {
+          status.textContent = 'No data URL configured. Add dataUrl to config.js.';
+          return;
+        }
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error('Request failed with status ' + response.status);
+        }
+        records = parseCSV(await response.text());
       }
-      const records = parseCSV(await response.text());
+
       state.posters = records.map(normalise).filter(function (poster) {
         return poster.title;
       });
@@ -315,8 +327,8 @@
       buildFilters();
       render();
 
-      if (usingFallback) {
-        status.textContent += ' · Using local import file; set dataUrl in config.js to use the published Sheet.';
+      if (config.apiUrl) {
+        status.textContent += ' · Live from the Sheet.';
       }
     } catch (error) {
       status.textContent = 'Could not load posters: ' + error.message;

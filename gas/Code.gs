@@ -12,8 +12,73 @@
 const SHEET_NAME = 'Sheet1';
 const TOKEN_PROPERTY = 'BOX_OFFICE_TOKEN';
 
-function doGet() {
-  return jsonResponse({ ok: true, service: 'poster-giveaway' });
+function doGet(e) {
+  try {
+    const action = e && e.parameter && e.parameter.action;
+
+    if (action === 'health') {
+      return jsonResponse({ ok: true, service: 'poster-giveaway' });
+    }
+
+    return jsonResponse({ ok: true, posters: readPosters() });
+  } catch (error) {
+    return jsonResponse({ ok: false, error: error.message });
+  }
+}
+
+function readPosters() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    throw new Error('Sheet1 not found');
+  }
+
+  const headers = sheet
+    .getRange(1, 1, 1, sheet.getLastColumn())
+    .getValues()[0]
+    .map(String);
+
+  const columns = {
+    title: headers.indexOf('Title') + 1,
+    year: headers.indexOf('Year') + 1,
+    quantity: headers.indexOf('Quantity') + 1,
+    colour: headers.indexOf('Sticker Colour') + 1,
+    number: headers.indexOf('Sticker Number') + 1,
+    image: headers.indexOf('Image URL') + 1,
+    notes: headers.indexOf('Public Notes') + 1
+  };
+
+  if (!columns.title || !columns.quantity || !columns.image) {
+    throw new Error('Title, Quantity or Image URL column not found');
+  }
+
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return [];
+  }
+
+  return sheet
+    .getRange(2, 1, lastRow - 1, sheet.getLastColumn())
+    .getValues()
+    .map(function (row) {
+      const title = cellText(row, columns.title);
+      if (!title) {
+        return null;
+      }
+      return {
+        Title: title,
+        Year: cellText(row, columns.year),
+        Quantity: Number(cellText(row, columns.quantity)) || 0,
+        'Sticker Colour': cellText(row, columns.colour),
+        'Sticker Number': cellText(row, columns.number),
+        'Image URL': cellText(row, columns.image),
+        'Public Notes': cellText(row, columns.notes)
+      };
+    })
+    .filter(Boolean);
+}
+
+function cellText(row, column) {
+  return column > 0 ? String(row[column - 1] == null ? '' : row[column - 1]).trim() : '';
 }
 
 function doPost(e) {

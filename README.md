@@ -12,8 +12,9 @@ There is no framework, build step, database bill, or paid plan.
 ## Data flow
 
 ```text
-Public site ── reads ──> published Sheet1 CSV
+Public site ── GET ──> Apps Script ── reads ──> Sheet1
 Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
+Published CSV = fallback only
 ```
 
 The published CSV URL and Apps Script URL are both public. The shared PIN is **not** public: it lives only in Apps Script Script Properties.
@@ -42,7 +43,7 @@ The published CSV URL and Apps Script URL are both public. The shared PIN is **n
 3. Publish **only `Sheet1`** as **CSV**.
 4. Copy the published URL into `config.js` → `dataUrl`.
 
-Until `dataUrl` is set, the site uses `migration/sheet1_import.csv` from this repository.
+The published CSV is used only as a fallback when `apiUrl` is not configured. Until `dataUrl` is set, that fallback uses `migration/sheet1_import.csv` from this repository.
 
 ## Giveaway endpoint setup
 
@@ -75,12 +76,12 @@ Open `admin.html`.
 ### Give one away
 
 1. Enter the shared PIN and click **Unlock**.
-2. Find the poster.
+2. Find the poster; tick **Hide unavailable** to show only posters with stock.
 3. Click **Give one away**.
 
-The script finds the exact title in `Sheet1`, subtracts `1` from `Quantity`, and returns the new value. When quantity reaches `0`, the poster disappears from the public catalogue.
+The script finds the exact title in `Sheet1`, subtracts `1` from `Quantity`, and returns the new value. When quantity reaches `0`, the poster disappears from the public catalogue after the public page is refreshed. The public page reads live data from the same script, so there is no published-CSV delay.
 
-The PIN is held only in memory for that page session. It is not written to browser storage or source code.
+The PIN is held only in memory for that page session. It is not written to browser storage or source code. An incorrect PIN produces a prominent red warning.
 
 ### Bulk edits
 

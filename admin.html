@@ -30,7 +30,7 @@
         <button id="unlock" type="submit">Unlock</button>
       </form>
 
-      <p id="status" class="status" aria-live="polite"></p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
 
     <section id="stock-panel" class="panel" hidden>
@@ -38,6 +38,10 @@
       <div class="toolbar-row">
         <label class="search-label" for="poster-search">Find poster</label>
         <input id="poster-search" type="search" placeholder="Title or sticker…" autocomplete="off">
+        <label class="check-label">
+          <input id="hide-unavailable" type="checkbox">
+          Hide unavailable
+        </label>
         <button id="refresh-stock" type="button">Refresh list</button>
       </div>
       <div id="stock-list" class="stock-list" aria-label="Poster stock list"></div>

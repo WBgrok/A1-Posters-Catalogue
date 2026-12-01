@@ -14,11 +14,12 @@ This file describes the **current implementation**.
 ## 2. Current Architecture
 
 ```text
-Public site ── reads ──> published Sheet1 CSV
+Public site ── GET ──> Apps Script ── reads ──> Sheet1
 Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
+Published CSV = fallback only
 ```
 
-- **Google Sheets** is the data store. `Sheet1` is published as a public, read-only CSV.
+- **Google Sheets** is the data store. `Sheet1` is also published as a public CSV for fallback, but the live site reads through Apps Script so quantity changes appear immediately.
 - **GitHub Pages** hosts the static frontend, poster images, and favicon.
 - **Google Apps Script** provides one write action: decrement `Quantity` for an exact title.
 - The published CSV URL and Apps Script URL are public configuration in `config.js`.
@@ -106,8 +107,8 @@ Current data decisions:
 
 ### Public page — `index.html` + `app.js`
 
-- Fetches the published CSV URL from `config.js` → `dataUrl`.
-- Falls back to `config.js` → `localFallback` if needed.
+- Fetches live JSON from `config.js` → `apiUrl` via `doGet`.
+- Falls back to `config.js` → `dataUrl`, then `localFallback`, only when `apiUrl` is not configured.
 - Uses `fetch(..., { cache: 'no-store' })` so **Refresh** picks up Sheet edits.
 - Parses quoted CSV fields, including escaped quotes and embedded newlines.
 - Shows only posters where `Quantity > 0`.
@@ -123,7 +124,7 @@ Current data decisions:
 
 - Accepts the shared PIN at runtime and keeps it only in memory.
 - Loads all posters from the published CSV and shows title, sticker, and quantity.
-- Provides search and **Refresh list**.
+- Provides search, **Hide unavailable**, and **Refresh list**.
 - **Give one away** sends:
 
   ```js
@@ -136,7 +137,7 @@ Current data decisions:
 
 - Displays the new quantity returned by the script.
 - Disables the button for quantity `0`.
-- Rejects an invalid PIN, clears it, and hides the stock panel.
+- Rejects an invalid PIN with a prominent error message, clears it, and hides the stock panel.
 - Also allows a volunteer to paste a private Google Sheets edit link and open it in a new tab; the link is not stored.
 
 ### Styling — `styles.css`
@@ -158,7 +159,7 @@ Deployed as a Web App:
 
 Behaviour:
 
-- `doGet()` is a harmless health check.
+- `doGet()` returns whitelisted rows as JSON so quantity changes appear immediately; `?action=health` remains a lightweight check.
 - `doPost()`:
   - parses a `text/plain` JSON body;
   - checks `token` against Script Property `BOX_OFFICE_TOKEN`;
@@ -204,7 +205,7 @@ A personal Google account is sufficient. Google may show an “unverified app”
 3. Public site: `https://wbgrok.github.io/A1-Posters-Catalogue/`
 4. Foyer QR codes should point to that URL.
 
-Data changes need a Sheet edit or giveaway action only. Frontend or script changes need a commit/push and, for `gas/Code.gs`, a new deployment version.
+Data changes need a Sheet edit or giveaway action only. Frontend or script changes need a commit/push and, for `gas/Code.gs`, **Deploy → Manage deployments → Edit → New version → Deploy** so the same URL serves the updated code.
 
 ---
 
