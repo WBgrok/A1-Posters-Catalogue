@@ -31,8 +31,12 @@
     hideUnavailable: false
   };
 
+  function sortTitle(title) {
+    return String(title || '').trim().replace(/^(?:the|a)\s+/i, '');
+  }
+
   function letterFor(title) {
-    const match = String(title || '').trim().match(/[A-Za-z]/);
+    const match = sortTitle(title).match(/[A-Za-z]/);
     return match ? match[0].toUpperCase() : '#';
   }
 
@@ -269,7 +273,7 @@
       }).filter(function (poster) {
         return poster.title;
       }).sort(function (a, b) {
-        return a.title.localeCompare(b.title);
+        return sortTitle(a.title).localeCompare(sortTitle(b.title)) || a.title.localeCompare(b.title);
       });
       renderStock();
       scrollToHash();

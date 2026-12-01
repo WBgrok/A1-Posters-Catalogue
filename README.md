@@ -100,9 +100,9 @@ Site URL:
 
 <https://wbgrok.github.io/A1-Posters-Catalogue/>
 
-Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation; letters with no posters are dimmed and cannot be followed.
+Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation; letters with no posters are dimmed and cannot be followed. Titles are alphabetised ignoring a leading “The” or “A”, e.g. *The Lost King* is filed under **L**.
 
-The two HTML files load CSS and JavaScript with a `?v=2` suffix. Bump that number when shipping frontend changes so browsers fetch the new files instead of a cached copy.
+The two HTML files load CSS and JavaScript with a `?v=3` suffix. Bump that number when shipping frontend changes so browsers fetch the new files instead of a cached copy.
 
 ## Security notes
 

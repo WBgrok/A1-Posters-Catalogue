@@ -29,8 +29,12 @@
     lastTrigger: null
   };
 
+  function sortTitle(title) {
+    return String(title || '').trim().replace(/^(?:the|a)\s+/i, '');
+  }
+
   function letterFor(title) {
-    const match = String(title || '').trim().match(/[A-Za-z]/);
+    const match = sortTitle(title).match(/[A-Za-z]/);
     return match ? match[0].toUpperCase() : '#';
   }
 
@@ -305,7 +309,7 @@
 
   function render() {
     const visible = filteredPosters().sort(function (a, b) {
-      return a.title.localeCompare(b.title);
+      return sortTitle(a.title).localeCompare(sortTitle(b.title)) || a.title.localeCompare(b.title);
     });
 
     const grouped = new Map();

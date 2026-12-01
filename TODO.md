@@ -42,6 +42,7 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Added live JSON reads to `doGet` and switched both pages off the lagging published CSV.
 - [x] Added A–Z jump links and alphabetical letter headings to both public and admin pages.
 - [x] Fixed the layout regression from the A–Z change: the list containers keep their grid classes, headings and cards are direct children, and asset URLs are cache-busted.
+- [x] Alphabetical sorting and A–Z groups ignore leading “The” and “A” on both pages.
 - [x] Added `gas/Code.gs`, favicon, and Apps Script setup notes to documentation.
 
 ## Remaining checks

@@ -113,7 +113,7 @@ Current data decisions:
 - Parses quoted CSV fields, including escaped quotes and embedded newlines.
 - Shows only posters where `Quantity > 0`.
 - Instant client-side search across title, year, sticker code, and public notes.
-- Posters are sorted alphabetically; A–Z jump links scroll to each letter's heading, and letters with no posters are disabled.
+- Posters are sorted alphabetically, ignoring a leading “The” or “A”; A–Z jump links scroll to each letter's heading, and letters with no posters are disabled.
 - Builds sticker colour filter chips only when at least one colour exists; currently hidden.
 - Renders a responsive poster grid with `loading="lazy"` and the ActOne-style cards.
 - Tap/click opens a modal with the poster, title, optional year, optional notes, and the sticker badge.
