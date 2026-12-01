@@ -1,65 +1,87 @@
 # A1 Posters Catalogue
 
-This repository will host a free, mobile-first catalogue of spare cinema posters on GitHub Pages.
+A free, mobile-first catalogue of spare cinema posters hosted on GitHub Pages.
 
-Current state: a deliberately small **stub** is in place so the Pages URL can be created and tested before the full catalogue is built.
+There is **no Google Apps Script** in this version. The public site reads a published CSV from Google Sheets; volunteers edit the Sheet directly using a private edit link.
 
-## Put the stub online
+## Data flow
 
-From the repository root:
-
-```bash
-git add -A
-git commit -m "Add catalogue stub and ignore raw export"
-git push origin main
+```text
+Google Sheet (Sheet1)
+        │  File → Share → Publish to web → CSV
+        ▼
+config.js → dataUrl
+        ▼
+index.html + app.js on GitHub Pages
 ```
 
-`git add -A` also records the move of the raw XLSX internals into `raw_export/`. The files remain on your computer; only the old tracked copies are removed from the repository.
+Volunteers do not sign in to the website. They open the Google Sheet directly, change `Quantity` and other fields, save, then reload the public catalogue.
 
-Then, on GitHub:
+## Set up the published data
+
+1. Import `migration/sheet1_import.csv` into `Sheet1` of the Google Sheet.
+2. In Google Sheets, open **File → Share → Publish to web**.
+3. Publish **only `Sheet1`** as **CSV**.
+4. Copy the published URL; it will look similar to:
+
+   ```text
+   https://docs.google.com/spreadsheets/d/e/2PACX.../pub?gid=0&single=true&output=csv
+   ```
+
+5. Paste it into `config.js`:
+
+   ```js
+   window.CATALOGUE_CONFIG = Object.freeze({
+     siteTitle: 'A1 Posters Catalogue',
+     dataUrl: 'PASTED_PUBLISHED_CSV_URL',
+     localFallback: 'migration/sheet1_import.csv'
+   });
+   ```
+
+6. Commit and push. GitHub Pages will update automatically.
+
+Until `dataUrl` is set, the site loads `migration/sheet1_import.csv` from this repository and shows a small notice. That makes it usable immediately and easy to test.
+
+## Publish the site
+
+In GitHub:
 
 1. Open **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Choose **Branch: main** and **Folder: / (root)**.
-4. Click **Save**.
+2. Set **Source** to **Deploy from a branch**.
+3. Choose **Branch: `main`**, **Folder: `/ (root)`**.
+4. Save.
 
-After a minute or so, the site should be available at:
+The site is available at:
 
 <https://wbgrok.github.io/A1-Posters-Catalogue/>
 
-Check these two pages:
+## Volunteers
 
-- `/` — the public placeholder
-- `/admin.html` — the volunteer placeholder
+`admin.html` does not contain a password or a stored Sheet link. Ask a committee lead for the private Google Sheets edit link, paste it into the Volunteer Mode box, and click **Open sheet**.
 
-## Changing settings later
+Useful edits:
 
-Edit `config.js`:
+- `Quantity` — set to `0` to hide a poster from patrons.
+- `In Stock` — keep ticked when Quantity is above zero.
+- `Year` — currently blank; fill in whenever confirmed.
+- `Public Notes` — short condition or variant notes.
+- `Sticker Number` — currently `P` for every poster.
 
-```js
-window.CATALOGUE_CONFIG = Object.freeze({
-  siteTitle: 'A1 Posters Catalogue',
-  apiUrl: '',
-  useStubData: true
-});
-```
+After saving, reload the public page or press **Refresh**.
 
-- Keep `useStubData: true` until the Apps Script API exists.
-- Once deployed, paste the Web App URL into `apiUrl` and set `useStubData: false`.
-- Push the change; GitHub Pages will update automatically.
+## Security notes
 
-Never put the volunteer password in `config.js`, `app.js`, `admin.js`, `gas/Code.gs`, or any committed file. It belongs only in Apps Script **Project Settings → Script Properties** as `ADMIN_PASSWORD`.
+- The published CSV URL is public and safe to put in `config.js`, but it exposes **every column in the published tab**. Do not put internal notes, contacts, or costs in `Sheet1`; use another unpublished tab.
+- The Google Sheets **edit** link is a secret. Do not put it in this repository, `config.js`, `admin.html`, or any public page.
+- There is no client-side PIN in this version; a client-side PIN would not provide real security.
 
-## Image paths
+## Files
 
-Poster URLs will be relative, for example:
-
-```text
-assets/posters/a-film-title.jpg
-```
-
-Relative paths work regardless of the final GitHub Pages domain or repository subpath, so no base URL needs to be decided now.
-
-## Next steps
-
-See `TODO.md` for the full implementation plan.
+- `index.html` — public catalogue
+- `admin.html` — volunteer instructions and temporary link opener
+- `app.js` — CSV loading, search, filters, poster modal
+- `styles.css` — dark mobile-first styling
+- `config.js` — public configuration
+- `migration/` — generated import CSV and year tracking
+- `tools/` — repeatable extraction/build scripts
+- `raw_export/` — ignored raw XLSX internals, retained locally only

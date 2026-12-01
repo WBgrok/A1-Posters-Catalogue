@@ -1,31 +1,37 @@
 (function () {
   'use strict';
 
-  const config = window.CATALOGUE_CONFIG || {};
-  const form = document.getElementById('pin-form');
-  const pinInput = document.getElementById('pin');
+  const input = document.getElementById('sheet-url');
+  const button = document.getElementById('open-sheet');
   const status = document.getElementById('status');
 
-  if (!form || !pinInput || !status) {
+  if (!input || !button || !status) {
     return;
   }
 
-  form.addEventListener('submit', function (event) {
-    event.preventDefault();
+  button.addEventListener('click', function () {
+    const value = input.value.trim();
 
-    const enteredPin = pinInput.value;
-    pinInput.value = '';
-
-    if (!enteredPin) {
-      status.textContent = 'Enter the volunteer PIN to continue.';
+    if (!value) {
+      status.textContent = 'Paste the volunteer edit link first.';
       return;
     }
 
-    if (config.useStubData || !config.apiUrl) {
-      status.textContent = 'Stub mode: the volunteer API is not connected yet.';
+    let url;
+    try {
+      url = new URL(value);
+    } catch (error) {
+      status.textContent = 'That does not look like a valid link.';
       return;
     }
 
-    status.textContent = 'The API is configured. The full volunteer interface is still being built.';
+    if (url.protocol !== 'https:' || url.hostname !== 'docs.google.com' || !url.pathname.startsWith('/spreadsheets/')) {
+      status.textContent = 'Please use an https://docs.google.com/spreadsheets/ edit link.';
+      return;
+    }
+
+    window.open(url.href, '_blank', 'noopener');
+    status.textContent = 'Opened the sheet in a new tab.';
+    input.value = '';
   });
 })();
