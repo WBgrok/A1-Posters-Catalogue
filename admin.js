@@ -23,7 +23,6 @@
   }
 
   const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-  const GROUPS = ALPHABET.concat('#');
 
   const state = {
     pin: '',
@@ -37,30 +36,16 @@
 
   function letterFor(title) {
     const match = sortTitle(title).match(/[A-Za-z]/);
-    return match ? match[0].toUpperCase() : '#';
+    return match ? match[0].toUpperCase() : '';
   }
 
-  function groupId(letter) {
-    return letter === '#' ? 'admin-letter-other' : 'admin-letter-' + letter;
-  }
-
-  function buildAlphabet(available) {
+  function buildAlphabet() {
     stockAlphabet.replaceChildren();
-    GROUPS.forEach(function (letter) {
+    ALPHABET.forEach(function (letter) {
       const link = document.createElement('a');
-
-      if (available.has(letter)) {
-        link.href = '#' + groupId(letter);
-        link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
-      } else {
-        link.removeAttribute('href');
-        link.className = 'is-empty';
-        link.tabIndex = -1;
-        link.setAttribute('aria-disabled', 'true');
-        link.setAttribute('aria-label', 'No titles beginning with ' + letter);
-      }
-
+      link.href = '#admin-letter-' + letter;
       link.textContent = letter;
+      link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
       stockAlphabet.appendChild(link);
     });
   }
@@ -164,61 +149,62 @@
       return (poster.title + ' ' + poster.sticker).toLowerCase().includes(term);
     });
 
-    const grouped = new Map();
-    visible.forEach(function (poster) {
-      const letter = letterFor(poster.title);
-      if (!grouped.has(letter)) {
-        grouped.set(letter, []);
-      }
-      grouped.get(letter).push(poster);
-    });
+    ALPHABET.forEach(function (letter) {
+      const items = visible.filter(function (poster) {
+        return letterFor(poster.title) === letter;
+      });
 
-    GROUPS.forEach(function (letter) {
-      const items = grouped.get(letter);
-      if (!items) {
-        return;
-      }
+      const group = document.createElement('section');
+      group.className = 'letter-group' + (items.length === 0 ? ' is-empty' : '');
+      group.id = 'admin-letter-' + letter;
 
       const heading = document.createElement('h2');
       heading.className = 'letter-heading';
-      heading.id = groupId(letter);
+      heading.id = 'admin-letter-' + letter + '-heading';
       heading.textContent = letter;
-      stockList.appendChild(heading);
+      group.appendChild(heading);
 
-      items.forEach(function (poster) {
-        const row = document.createElement('div');
-        row.className = 'stock-row';
+      if (items.length > 0) {
+        const rows = document.createElement('div');
+        rows.className = 'stock-list';
 
-        const info = document.createElement('div');
-        info.className = 'stock-info';
+        items.forEach(function (poster) {
+          const row = document.createElement('div');
+          row.className = 'stock-row';
 
-        const title = document.createElement('div');
-        title.className = 'stock-title';
-        title.textContent = poster.title;
+          const info = document.createElement('div');
+          info.className = 'stock-info';
 
-        const meta = document.createElement('div');
-        meta.className = 'stock-meta';
-        meta.textContent = 'Sticker ' + poster.sticker + ' · Quantity ' + poster.quantity;
+          const title = document.createElement('div');
+          title.className = 'stock-title';
+          title.textContent = poster.title;
 
-        info.appendChild(title);
-        info.appendChild(meta);
+          const meta = document.createElement('div');
+          meta.className = 'stock-meta';
+          meta.textContent = 'Sticker ' + poster.sticker + ' · Quantity ' + poster.quantity;
 
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'give-button';
-        button.textContent = poster.quantity === 0 ? 'Already given' : 'Give one away';
-        button.disabled = poster.quantity === 0;
-        button.addEventListener('click', function (event) {
-          giveAway(poster, event.currentTarget);
+          info.appendChild(title);
+          info.appendChild(meta);
+
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'give-button';
+          button.textContent = poster.quantity === 0 ? 'Already given' : 'Give one away';
+          button.disabled = poster.quantity === 0;
+          button.addEventListener('click', function (event) {
+            giveAway(poster, event.currentTarget);
+          });
+
+          row.appendChild(info);
+          row.appendChild(button);
+          rows.appendChild(row);
         });
 
-        row.appendChild(info);
-        row.appendChild(button);
-        stockList.appendChild(row);
-      });
-    });
+        group.appendChild(rows);
+      }
 
-    buildAlphabet(new Set(grouped.keys()));
+      stockList.appendChild(group);
+    });
 
     if (visible.length === 0) {
       const empty = document.createElement('p');
@@ -390,5 +376,5 @@
     });
   }
 
-  buildAlphabet(new Set());
+  buildAlphabet();
 })();

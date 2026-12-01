@@ -275,23 +275,13 @@ button:disabled {
   color: var(--surface);
 }
 
-.alphabet a.is-empty {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.alphabet a.is-empty:hover {
-  background: rgba(255, 255, 255, 0.4);
-  border-color: var(--border);
-  color: var(--brand);
-  text-decoration: none;
-}
-
-.poster-grid > .letter-heading,
-.stock-list > .letter-heading {
-  grid-column: 1 / -1;
+.letter-group {
   scroll-margin-top: 7rem;
-  margin: 0.5rem 0 0.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.letter-heading {
+  margin: 0 0 0.75rem;
   padding-bottom: 0.25rem;
   border-bottom: 2px solid var(--brand);
   color: var(--brand);
@@ -301,8 +291,19 @@ button:disabled {
   line-height: 1;
 }
 
-.poster-grid > .letter-heading:first-child,
-.stock-list > .letter-heading:first-child {
+.letter-group.is-empty {
+  margin: 0;
+}
+
+.letter-group.is-empty .letter-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.letter-group .stock-list {
   margin-top: 0;
 }
 
