@@ -5,6 +5,7 @@
   const searchInput = document.getElementById('search');
   const refreshButton = document.getElementById('refresh');
   const filters = document.getElementById('filters');
+  const alphabet = document.getElementById('alphabet');
   const grid = document.getElementById('grid');
   const status = document.getElementById('status');
   const dialog = document.getElementById('poster-dialog');
@@ -15,15 +16,33 @@
     document.title = config.siteTitle;
   }
 
-  if (!searchInput || !refreshButton || !filters || !grid || !status || !dialog || !dialogBody || !dialogClose) {
+  if (!searchInput || !refreshButton || !filters || !alphabet || !grid || !status || !dialog || !dialogBody || !dialogClose) {
     return;
   }
+
+  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
   const state = {
     posters: [],
     activeColour: '',
     lastTrigger: null
   };
+
+  function letterFor(title) {
+    const match = String(title || '').trim().match(/[A-Za-z]/);
+    return match ? match[0].toUpperCase() : '';
+  }
+
+  function buildAlphabet() {
+    alphabet.replaceChildren();
+    ALPHABET.forEach(function (letter) {
+      const link = document.createElement('a');
+      link.href = '#letter-' + letter;
+      link.textContent = letter;
+      link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
+      alphabet.appendChild(link);
+    });
+  }
 
   function parseCSV(text) {
     const rows = [];
@@ -270,10 +289,37 @@
   }
 
   function render() {
-    const visible = filteredPosters();
+    const visible = filteredPosters().sort(function (a, b) {
+      return a.title.localeCompare(b.title);
+    });
+
     grid.replaceChildren();
-    visible.forEach(function (poster) {
-      grid.appendChild(buildCard(poster));
+
+    ALPHABET.forEach(function (letter) {
+      const items = visible.filter(function (poster) {
+        return letterFor(poster.title) === letter;
+      });
+
+      const group = document.createElement('section');
+      group.className = 'letter-group' + (items.length === 0 ? ' is-empty' : '');
+      group.id = 'letter-' + letter;
+
+      const heading = document.createElement('h2');
+      heading.className = 'letter-heading';
+      heading.id = 'letter-' + letter + '-heading';
+      heading.textContent = letter;
+      group.appendChild(heading);
+
+      if (items.length > 0) {
+        const cards = document.createElement('div');
+        cards.className = 'poster-grid';
+        items.forEach(function (poster) {
+          cards.appendChild(buildCard(poster));
+        });
+        group.appendChild(cards);
+      }
+
+      grid.appendChild(group);
     });
 
     const availableCount = state.posters.filter(function (poster) {
@@ -286,7 +332,7 @@
       const empty = document.createElement('p');
       empty.className = 'status';
       empty.textContent = 'No posters match that search.';
-      grid.appendChild(empty);
+      grid.prepend(empty);
     }
   }
 
@@ -353,5 +399,6 @@
     }
   });
 
+  buildAlphabet();
   load();
 })();

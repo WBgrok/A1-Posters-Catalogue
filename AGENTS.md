@@ -113,6 +113,7 @@ Current data decisions:
 - Parses quoted CSV fields, including escaped quotes and embedded newlines.
 - Shows only posters where `Quantity > 0`.
 - Instant client-side search across title, year, sticker code, and public notes.
+- A–Z jump links at the top scroll to letter-group anchors.
 - Builds sticker colour filter chips only when at least one colour exists; currently hidden.
 - Renders a responsive poster grid with `loading="lazy"` and the ActOne-style cards.
 - Tap/click opens a modal with the poster, title, optional year, optional notes, and the sticker badge.
@@ -124,7 +125,7 @@ Current data decisions:
 
 - Accepts the shared PIN at runtime and keeps it only in memory.
 - Loads all posters from the published CSV and shows title, sticker, and quantity.
-- Provides search, **Hide unavailable**, and **Refresh list**.
+- Provides search, A–Z jump links, **Hide unavailable**, and **Refresh list**.
 - **Give one away** sends:
 
   ```js

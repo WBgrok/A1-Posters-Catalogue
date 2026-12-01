@@ -247,6 +247,66 @@ button:disabled {
   accent-color: var(--brand);
 }
 
+.alphabet {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 1.5rem;
+}
+
+.alphabet a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2rem;
+  padding: 0.35rem 0.5rem;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--brand);
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.alphabet a:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--surface);
+}
+
+.letter-group {
+  scroll-margin-top: 7rem;
+  margin-bottom: 1.5rem;
+}
+
+.letter-heading {
+  margin: 0 0 0.75rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--brand);
+  color: var(--brand);
+  font-family: var(--font-title);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.letter-group.is-empty {
+  margin: 0;
+}
+
+.letter-group.is-empty .letter-heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.letter-group .stock-list {
+  margin-top: 0;
+}
+
 .poster-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));

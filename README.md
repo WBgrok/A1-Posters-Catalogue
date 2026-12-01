@@ -100,7 +100,7 @@ Site URL:
 
 <https://wbgrok.github.io/A1-Posters-Catalogue/>
 
-Foyer QR codes should point there.
+Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation.
 
 ## Security notes
 
