@@ -10,6 +10,6 @@
 window.CATALOGUE_CONFIG = Object.freeze({
   siteTitle: 'A1 Posters Catalogue',
   dataUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQGUMUlLJUDeQD5CQskPr69wi3CIdwYjWvMIl5Bj8A4mvvI8djPw5xn3lrFBBvs-L-YSK4v2sYiG5wS/pub?gid=622568501&single=true&output=csv',
-  apiUrl: 'https://script.google.com/macros/s/AKfycbxJJ2ObZf3hImDA51NgRkNoSIHmiKFwCeJfafINbl4oXG3l9-Ax-gbep3ZgO6rQxjCBMw/exec',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbw7QUYyEVCjCUdu2Bv_SxSkAgUgcoAsu1_JbYms9GUqfEA4v5XFWNJTWHoZWwem-XeTDQ/exec',
   localFallback: 'migration/sheet1_import.csv'
 });
