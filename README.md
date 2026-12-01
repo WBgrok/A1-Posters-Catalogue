@@ -62,7 +62,6 @@ The site is available at:
 Useful edits:
 
 - `Quantity` — set to `0` to hide a poster from patrons.
-- `In Stock` — keep ticked when Quantity is above zero.
 - `Year` — currently blank; fill in whenever confirmed.
 - `Public Notes` — short condition or variant notes.
 - `Sticker Number` — currently `P` for every poster.

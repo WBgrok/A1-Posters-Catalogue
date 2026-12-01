@@ -276,11 +276,11 @@
       grid.appendChild(buildCard(poster));
     });
 
-    const inStock = state.posters.filter(function (poster) {
+    const availableCount = state.posters.filter(function (poster) {
       return poster.quantity > 0;
     }).length;
 
-    status.textContent = visible.length + ' shown · ' + inStock + ' in stock of ' + state.posters.length + ' posters';
+    status.textContent = visible.length + ' shown · ' + availableCount + ' available of ' + state.posters.length + ' posters';
 
     if (state.posters.length > 0 && visible.length === 0) {
       const empty = document.createElement('p');

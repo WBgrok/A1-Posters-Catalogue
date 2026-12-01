@@ -38,7 +38,7 @@ QUANTITY_OVERRIDES = {
     "the last king": 3,
 }
 
-# These titles are in stock zero even though the default quantity is one.
+# These titles have quantity zero even though the default quantity is one.
 OUT_OF_STOCK = {
     "la sonnambula (royal ballet)",
     "how to blow up a pipeline (approx)",
@@ -242,7 +242,6 @@ def main() -> None:
                 "title": display_title,
                 "year": YEARS.get(key, ""),
                 "quantity": quantity,
-                "in_stock": "TRUE" if quantity > 0 else "FALSE",
                 "sticker_colour": "",
                 "sticker_number": "P",
                 "image_file": f"assets/posters/{output_name}",
@@ -258,7 +257,6 @@ def main() -> None:
         "title",
         "year",
         "quantity",
-        "in_stock",
         "sticker_colour",
         "sticker_number",
         "image_file",

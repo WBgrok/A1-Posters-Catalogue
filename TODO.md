@@ -18,6 +18,7 @@ The original Apps Script architecture in `AGENTS.md` has been deliberately super
 - [x] Confirmed `The audience` is excluded.
 - [x] Confirmed titles should be normalised for public display.
 - [x] Confirmed all `Year` values stay blank for now and will be filled later directly in the Sheet.
+- [x] Removed the `In Stock` column; `Quantity > 0` is the only stock signal.
 - [x] Confirmed default quantity `1`, `Brides = 2`, `MadFabulous = 2`, `The Lost King = 3`.
 - [x] Confirmed out-of-stock posters: `The Fifth Step`, `Stitch Head`, `La Sonnambula (Royal Ballet)`, `Hitpig!`, `Lilo & Stitch`, `How to Blow Up a Pipeline`.
 - [x] Committed and pushed the stub; GitHub Pages is reachable.
