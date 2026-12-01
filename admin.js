@@ -23,6 +23,7 @@
   }
 
   const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const GROUPS = ALPHABET.concat('#');
 
   const state = {
     pin: '',
@@ -32,16 +33,30 @@
 
   function letterFor(title) {
     const match = String(title || '').trim().match(/[A-Za-z]/);
-    return match ? match[0].toUpperCase() : '';
+    return match ? match[0].toUpperCase() : '#';
   }
 
-  function buildAlphabet() {
+  function groupId(letter) {
+    return letter === '#' ? 'admin-letter-other' : 'admin-letter-' + letter;
+  }
+
+  function buildAlphabet(available) {
     stockAlphabet.replaceChildren();
-    ALPHABET.forEach(function (letter) {
+    GROUPS.forEach(function (letter) {
       const link = document.createElement('a');
-      link.href = '#admin-letter-' + letter;
+
+      if (available.has(letter)) {
+        link.href = '#' + groupId(letter);
+        link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
+      } else {
+        link.removeAttribute('href');
+        link.className = 'is-empty';
+        link.tabIndex = -1;
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('aria-label', 'No titles beginning with ' + letter);
+      }
+
       link.textContent = letter;
-      link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
       stockAlphabet.appendChild(link);
     });
   }
@@ -145,68 +160,75 @@
       return (poster.title + ' ' + poster.sticker).toLowerCase().includes(term);
     });
 
-    ALPHABET.forEach(function (letter) {
-      const items = visible.filter(function (poster) {
-        return letterFor(poster.title) === letter;
-      });
+    const grouped = new Map();
+    visible.forEach(function (poster) {
+      const letter = letterFor(poster.title);
+      if (!grouped.has(letter)) {
+        grouped.set(letter, []);
+      }
+      grouped.get(letter).push(poster);
+    });
 
-      const group = document.createElement('section');
-      group.className = 'letter-group' + (items.length === 0 ? ' is-empty' : '');
-      group.id = 'admin-letter-' + letter;
+    GROUPS.forEach(function (letter) {
+      const items = grouped.get(letter);
+      if (!items) {
+        return;
+      }
 
       const heading = document.createElement('h2');
       heading.className = 'letter-heading';
-      heading.id = 'admin-letter-' + letter + '-heading';
+      heading.id = groupId(letter);
       heading.textContent = letter;
-      group.appendChild(heading);
+      stockList.appendChild(heading);
 
-      if (items.length > 0) {
-        const rows = document.createElement('div');
-        rows.className = 'stock-list';
+      items.forEach(function (poster) {
+        const row = document.createElement('div');
+        row.className = 'stock-row';
 
-        items.forEach(function (poster) {
-          const row = document.createElement('div');
-          row.className = 'stock-row';
+        const info = document.createElement('div');
+        info.className = 'stock-info';
 
-          const info = document.createElement('div');
-          info.className = 'stock-info';
+        const title = document.createElement('div');
+        title.className = 'stock-title';
+        title.textContent = poster.title;
 
-          const title = document.createElement('div');
-          title.className = 'stock-title';
-          title.textContent = poster.title;
+        const meta = document.createElement('div');
+        meta.className = 'stock-meta';
+        meta.textContent = 'Sticker ' + poster.sticker + ' · Quantity ' + poster.quantity;
 
-          const meta = document.createElement('div');
-          meta.className = 'stock-meta';
-          meta.textContent = 'Sticker ' + poster.sticker + ' · Quantity ' + poster.quantity;
+        info.appendChild(title);
+        info.appendChild(meta);
 
-          info.appendChild(title);
-          info.appendChild(meta);
-
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'give-button';
-          button.textContent = poster.quantity === 0 ? 'Already given' : 'Give one away';
-          button.disabled = poster.quantity === 0;
-          button.addEventListener('click', function (event) {
-            giveAway(poster, event.currentTarget);
-          });
-
-          row.appendChild(info);
-          row.appendChild(button);
-          rows.appendChild(row);
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'give-button';
+        button.textContent = poster.quantity === 0 ? 'Already given' : 'Give one away';
+        button.disabled = poster.quantity === 0;
+        button.addEventListener('click', function (event) {
+          giveAway(poster, event.currentTarget);
         });
 
-        group.appendChild(rows);
-      }
-
-      stockList.appendChild(group);
+        row.appendChild(info);
+        row.appendChild(button);
+        stockList.appendChild(row);
+      });
     });
+
+    buildAlphabet(new Set(grouped.keys()));
 
     if (visible.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'status';
       empty.textContent = 'No posters match that search.';
       stockList.prepend(empty);
+    }
+  }
+
+  function scrollToHash() {
+    const id = window.location.hash.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (target && stockList.contains(target)) {
+      target.scrollIntoView();
     }
   }
 
@@ -250,6 +272,7 @@
         return a.title.localeCompare(b.title);
       });
       renderStock();
+      scrollToHash();
       setStatus('Unlocked. ' + state.posters.length + ' posters loaded live from the Sheet.');
     } catch (error) {
       setStatus('Could not load stock: ' + error.message, true);
@@ -325,6 +348,7 @@
     loadStock();
   });
 
+  window.addEventListener('hashchange', scrollToHash);
   posterSearch.addEventListener('input', renderStock);
 
   hideUnavailable.addEventListener('change', function () {
@@ -362,5 +386,5 @@
     });
   }
 
-  buildAlphabet();
+  buildAlphabet(new Set());
 })();

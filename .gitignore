@@ -1,6 +1,9 @@
 # Raw, unzipped XLSX export — retained locally but never committed.
 raw_export/
 
+# Local scratch space for screenshots/checks — never committed.
+tmp/
+
 # Local/editor noise
 .DS_Store
 Thumbs.db

@@ -21,6 +21,7 @@
   }
 
   const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const GROUPS = ALPHABET.concat('#');
 
   const state = {
     posters: [],
@@ -30,16 +31,30 @@
 
   function letterFor(title) {
     const match = String(title || '').trim().match(/[A-Za-z]/);
-    return match ? match[0].toUpperCase() : '';
+    return match ? match[0].toUpperCase() : '#';
   }
 
-  function buildAlphabet() {
+  function groupId(letter) {
+    return letter === '#' ? 'letter-other' : 'letter-' + letter;
+  }
+
+  function buildAlphabet(available) {
     alphabet.replaceChildren();
-    ALPHABET.forEach(function (letter) {
+    GROUPS.forEach(function (letter) {
       const link = document.createElement('a');
-      link.href = '#letter-' + letter;
+
+      if (available.has(letter)) {
+        link.href = '#' + groupId(letter);
+        link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
+      } else {
+        link.removeAttribute('href');
+        link.className = 'is-empty';
+        link.tabIndex = -1;
+        link.setAttribute('aria-disabled', 'true');
+        link.setAttribute('aria-label', 'No titles beginning with ' + letter);
+      }
+
       link.textContent = letter;
-      link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
       alphabet.appendChild(link);
     });
   }
@@ -293,34 +308,35 @@
       return a.title.localeCompare(b.title);
     });
 
+    const grouped = new Map();
+    visible.forEach(function (poster) {
+      const letter = letterFor(poster.title);
+      if (!grouped.has(letter)) {
+        grouped.set(letter, []);
+      }
+      grouped.get(letter).push(poster);
+    });
+
     grid.replaceChildren();
 
-    ALPHABET.forEach(function (letter) {
-      const items = visible.filter(function (poster) {
-        return letterFor(poster.title) === letter;
-      });
-
-      const group = document.createElement('section');
-      group.className = 'letter-group' + (items.length === 0 ? ' is-empty' : '');
-      group.id = 'letter-' + letter;
+    GROUPS.forEach(function (letter) {
+      const items = grouped.get(letter);
+      if (!items) {
+        return;
+      }
 
       const heading = document.createElement('h2');
       heading.className = 'letter-heading';
-      heading.id = 'letter-' + letter + '-heading';
+      heading.id = groupId(letter);
       heading.textContent = letter;
-      group.appendChild(heading);
+      grid.appendChild(heading);
 
-      if (items.length > 0) {
-        const cards = document.createElement('div');
-        cards.className = 'poster-grid';
-        items.forEach(function (poster) {
-          cards.appendChild(buildCard(poster));
-        });
-        group.appendChild(cards);
-      }
-
-      grid.appendChild(group);
+      items.forEach(function (poster) {
+        grid.appendChild(buildCard(poster));
+      });
     });
+
+    buildAlphabet(new Set(grouped.keys()));
 
     const availableCount = state.posters.filter(function (poster) {
       return poster.quantity > 0;
@@ -333,6 +349,14 @@
       empty.className = 'status';
       empty.textContent = 'No posters match that search.';
       grid.prepend(empty);
+    }
+  }
+
+  function scrollToHash() {
+    const id = window.location.hash.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (target && grid.contains(target)) {
+      target.scrollIntoView();
     }
   }
 
@@ -372,6 +396,7 @@
       state.activeColour = '';
       buildFilters();
       render();
+      scrollToHash();
 
       if (config.apiUrl) {
         status.textContent += ' · Live from the Sheet.';
@@ -384,6 +409,7 @@
     }
   }
 
+  window.addEventListener('hashchange', scrollToHash);
   searchInput.addEventListener('input', render);
   refreshButton.addEventListener('click', load);
   dialogClose.addEventListener('click', closeDialog);
@@ -399,6 +425,6 @@
     }
   });
 
-  buildAlphabet();
+  buildAlphabet(new Set());
   load();
 })();
