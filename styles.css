@@ -374,6 +374,48 @@ code {
   text-decoration: none;
 }
 
+.stock-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.stock-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem 0.9rem;
+  background: rgba(255, 255, 255, 0.4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.stock-info {
+  min-width: 0;
+}
+
+.stock-title {
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.stock-meta {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.give-button {
+  flex: 0 0 auto;
+  padding: 0.5rem 0.8rem;
+  font-size: 1rem;
+}
+
 @media (max-width: 768px) {
   .site-header {
     padding: 0.9rem 1rem;
@@ -402,5 +444,14 @@ code {
 
   .poster-title {
     font-size: 1.25rem;
+  }
+
+  .stock-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .give-button {
+    width: 100%;
   }
 }

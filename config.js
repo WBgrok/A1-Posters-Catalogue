@@ -1,14 +1,15 @@
 /*
- * Public configuration only. Never put private edit links or passwords here.
+ * Public configuration only. Never put a PIN, password, token, or private
+ * edit link in this file.
  *
- * Paste the Google Sheets "Publish to web" CSV URL here, for example:
- *   dataUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX.../pub?gid=0&single=true&output=csv',
- *
- * Until dataUrl is set, the site loads localFallback from this repository so
- * the catalogue can still be viewed and tested.
+ * dataUrl  = public read-only CSV URL from File → Share → Publish to web.
+ * apiUrl   = public Apps Script Web App URL used only for "Give one away".
+ *             The script checks the shared PIN stored in Script Properties.
+ * fallback = local CSV used until dataUrl is set.
  */
 window.CATALOGUE_CONFIG = Object.freeze({
   siteTitle: 'A1 Posters Catalogue',
   dataUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQGUMUlLJUDeQD5CQskPr69wi3CIdwYjWvMIl5Bj8A4mvvI8djPw5xn3lrFBBvs-L-YSK4v2sYiG5wS/pub?gid=622568501&single=true&output=csv',
+  apiUrl: 'https://script.google.com/macros/s/AKfycbxJJ2ObZf3hImDA51NgRkNoSIHmiKFwCeJfafINbl4oXG3l9-Ax-gbep3ZgO6rQxjCBMw/exec',
   localFallback: 'migration/sheet1_import.csv'
 });

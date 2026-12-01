@@ -2,58 +2,68 @@
 
 ## Current architecture
 
-The original Apps Script architecture in `AGENTS.md` has been deliberately superseded by the user's chosen **published CSV** approach:
+The site uses a hybrid of two free Google services:
 
-- No Apps Script code, deployment, `ADMIN_PASSWORD`, or server-side API.
-- The public site fetches a published CSV URL from Google Sheets.
-- Volunteers edit `Sheet1` directly using a private edit link.
-- Security relies on keeping the edit link private; the published CSV URL is public.
+- Public reads come from a **published `Sheet1` CSV**.
+- Volunteer “Give one away” writes go through a small **Google Apps Script web app**.
+- There is no client-side PIN storage, no database, and no paid service.
+
+```text
+Public site ── reads ──> published Sheet1 CSV
+Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
+```
+
+The published CSV URL and Apps Script URL are public configuration in `config.js`. The shared PIN is stored only as `BOX_OFFICE_TOKEN` in Apps Script Script Properties.
 
 ## Completed
 
-- [x] Read `AGENTS.md`.
-- [x] Moved the unzipped XLSX internals to `raw_export/` and added it to `.gitignore`; files remain on disk locally.
-- [x] Confirmed the target tab is `Sheet1`.
-- [x] Confirmed the sticker is `P`; use `Sticker Number = P` and leave `Sticker Colour` blank.
-- [x] Confirmed `The audience` is excluded.
-- [x] Confirmed titles should be normalised for public display.
-- [x] Confirmed all `Year` values stay blank for now and will be filled later directly in the Sheet.
-- [x] Removed the `In Stock` column; `Quantity > 0` is the only stock signal.
-- [x] Confirmed default quantity `1`, `Brides = 2`, `MadFabulous = 2`, `The Lost King = 3`.
-- [x] Confirmed out-of-stock posters: `The Fifth Step`, `Stitch Head`, `La Sonnambula (Royal Ballet)`, `Hitpig!`, `Lilo & Stitch`, `How to Blow Up a Pipeline`.
-- [x] Committed and pushed the stub; GitHub Pages is reachable.
-- [x] Extracted 57 mapped poster images into `assets/posters/` — about 3.1 MB total, max 99 KB each.
+- [x] Read the original `AGENTS.md`, then updated it to match the current implementation.
+- [x] Moved raw XLSX internals to `raw_export/` and ignored them; files remain locally.
+- [x] Confirmed live tab name `Sheet1`.
+- [x] Confirmed sticker `P`; `Sticker Colour` blank, `Sticker Number = P`.
+- [x] Excluded `The audience`.
+- [x] Normalised display titles.
+- [x] Left all `Year` values blank for later direct Sheet editing.
+- [x] Removed `In Stock` and `Size`; `Quantity > 0` is the only stock signal.
+- [x] Default quantity `1`, `Brides = 2`, `MadFabulous = 2`, `The Lost King = 3`.
+- [x] Six zero-quantity posters: `The Fifth Step`, `Stitch Head`, `La Sonnambula (Royal Ballet)`, `Hitpig!`, `Lilo & Stitch`, `How to Blow Up a Pipeline`.
+- [x] Extracted and compressed 57 poster images into `assets/posters/`.
 - [x] Generated `migration/extracted.csv`, `migration/years.csv`, and `migration/sheet1_import.csv`.
-- [x] Built the CSV-driven public frontend: search, refresh, in-stock filtering, sticker badge, poster modal, blank-year handling.
-- [x] Built `admin.html` as a private-link opener and editing guide, with no stored link or password.
+- [x] Imported the CSV and published `Sheet1` as CSV.
+- [x] Built and deployed the public CSV-driven catalogue.
+- [x] Applied ActOne Cinema-inspired styling.
+- [x] Added the ActOne Cinema favicon files.
+- [x] Created and deployed `gas/Code.gs` for one-click quantity reduction.
+- [x] Set `BOX_OFFICE_TOKEN` in Apps Script Script Properties.
+- [x] Added `apiUrl` to `config.js`.
+- [x] Added PIN unlock, poster list, search, refresh, and “Give one away” buttons to `admin.html`/`admin.js`.
+- [x] Added `gas/Code.gs`, favicon, and Apps Script setup notes to documentation.
 
-## Remaining setup
+## Remaining checks
 
-- [ ] Commit and push the generated images, migration CSVs, tools, and new frontend.
-- [ ] Import `migration/sheet1_import.csv` into `Sheet1` in the live Google Sheet.
-- [ ] Publish **only `Sheet1`** as CSV via **File → Share → Publish to web**.
-- [ ] Paste the published CSV URL into `config.js` → `dataUrl`.
-- [ ] Commit and push the `config.js` change.
-- [ ] Confirm the public site loads the published Sheet rather than the local fallback.
-- [ ] Share the Google Sheets edit link privately with volunteers; keep it out of Git and all public pages.
-- [ ] Test on a phone:
-  - in-stock posters appear;
-  - quantity `0` posters are hidden;
-  - search works;
-  - the `P` badge is readable in the modal;
-  - refresh picks up a Sheet change.
-- [ ] Generate/update the foyer QR code to point to the final GitHub Pages URL.
+- [ ] Commit and push the latest changes.
+- [ ] Open `admin.html` on a phone:
+  - enter the PIN;
+  - confirm the stock list loads;
+  - test one giveaway on a poster with quantity above `1`;
+  - confirm the public catalogue shows the new quantity after Refresh.
+- [ ] Confirm a wrong PIN is rejected and hides the stock panel.
+- [ ] Confirm a quantity `0` poster shows **Already given** and cannot be clicked.
+- [ ] Confirm duplicate-title protection by checking there are no duplicate `Title` values in `Sheet1`.
+- [ ] Generate/update the foyer QR code to point to the GitHub Pages URL.
 
 ## Later improvements
 
 - [ ] Fill in `Year` directly in `Sheet1` when confirmed.
-- [ ] Add colour stickers later if the batch changes; the code already supports optional colour chips.
-- [ ] Expand this README after the first live deployment if volunteers need more detail.
+- [ ] Add colour stickers later if needed; the public frontend already supports optional colour chips.
+- [ ] Add an undo/`+1` action only if volunteers request it.
 
 ## Definition of done
 
 - [ ] Patrons can browse, search, and identify the `P` sticker without signing in.
-- [ ] Volunteers can edit stock directly in the private Sheet from a phone.
+- [ ] Volunteers can reduce stock in one click from `admin.html`.
+- [ ] Bulk edits remain available through the private Sheet edit link.
 - [ ] Only the published tab's columns reach the browser.
-- [ ] Images load quickly over GitHub Pages HTTPS.
+- [ ] The PIN is never present in Git or browser storage.
+- [ ] Images and favicon load over GitHub Pages HTTPS.
 - [ ] Total hosting cost remains £0/month.

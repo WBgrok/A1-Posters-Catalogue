@@ -5,31 +5,27 @@
 A free (£0/month), mobile-first online catalogue of spare film posters for a local community cinema.
 
 - **Patrons** scan a QR code in the foyer and browse available posters with no sign-in. They can search by title, year, sticker, or note, tap a poster to enlarge it, and see the exact sticker to request at the box office. Posters are not alphabetised in the rack, so the sticker is the key identifier.
-- **Volunteers** edit stock directly in the cinema's Google Sheet using a private edit link. The website does not handle passwords, PINs, or writes to Google.
+- **Volunteers** can reduce stock in one click from `admin.html`, or open the private Google Sheet for bulk edits. No volunteer needs a Google account for the one-click action.
 
-This file describes the **current implementation**. It supersedes the earlier Apps Script-based proposal.
+This file describes the **current implementation**.
 
 ---
 
 ## 2. Current Architecture
 
 ```text
-Google Sheet — Sheet1
-        │  File → Share → Publish to web → CSV
-        ▼
-config.js → dataUrl
-        ▼
-GitHub Pages static site
-(index.html, admin.html, app.js, styles.css)
-        ▼
-assets/posters/*.jpg
+Public site ── reads ──> published Sheet1 CSV
+Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
 ```
 
 - **Google Sheets** is the data store. `Sheet1` is published as a public, read-only CSV.
-- **GitHub Pages** hosts the static frontend and the compressed poster images.
-- **No Google Apps Script** is used. There is no API, no `gas/` folder, no `ADMIN_PASSWORD`, and no client-side PIN.
-- **Volunteer access** is by a private Google Sheets edit link. That link is a secret and must not appear in this repository or any public page.
-- The published CSV URL is public by design and lives in `config.js`.
+- **GitHub Pages** hosts the static frontend, poster images, and favicon.
+- **Google Apps Script** provides one write action: decrement `Quantity` for an exact title.
+- The published CSV URL and Apps Script URL are public configuration in `config.js`.
+- The shared volunteer PIN is stored only in Apps Script Script Properties as `BOX_OFFICE_TOKEN`.
+- The Google Sheets **edit link** is a separate private credential for bulk edits and direct year/notes changes.
+
+No frameworks, npm build chain, database, or paid service are used.
 
 ---
 
@@ -38,12 +34,14 @@ assets/posters/*.jpg
 | Path | Purpose |
 | :--- | :--- |
 | `index.html` | Public catalogue page |
-| `admin.html` | Volunteer helper page with editing instructions and a temporary link opener |
+| `admin.html` | Volunteer page: PIN unlock, giveaway buttons, bulk-edit link helper |
 | `app.js` | CSV loading, parsing, search, filters, poster modal, refresh |
-| `admin.js` | Opens a pasted Google Sheets edit link without storing it |
+| `admin.js` | PIN state, stock list, giveaway API calls, Sheet link opener |
 | `styles.css` | ActOne Cinema-inspired visual styling |
-| `config.js` | Public configuration: `dataUrl` and `localFallback` |
+| `config.js` | Public `dataUrl`, `apiUrl`, and `localFallback`; no secrets |
 | `assets/posters/` | Optimised JPEG posters served directly by GitHub Pages |
+| `assets/favicons/` | ActOne Cinema favicon files |
+| `gas/Code.gs` | Apps Script giveaway endpoint |
 | `migration/` | Generated CSVs used to review/import the data |
 | `tools/` | Repeatable extraction and CSV build scripts |
 | `raw_export/` | Ignored raw unzipped XLSX internals; retained locally only |
@@ -81,7 +79,7 @@ Generated images:
 
 | Column | Type | Public? | Notes |
 | :--- | :--- | :---: | :--- |
-| `Title` | Text | Yes | Normalised public display title |
+| `Title` | Text | Yes | Normalised public display title; used as the Apps Script lookup key |
 | `Year` | Text / Number | Yes | Currently blank; volunteers fill in later |
 | `Quantity` | Integer | Yes | `0` hides the poster; `1+` makes it available |
 | `Sticker Colour` | Text | Yes | Currently blank for all rows |
@@ -109,13 +107,13 @@ Current data decisions:
 ### Public page — `index.html` + `app.js`
 
 - Fetches the published CSV URL from `config.js` → `dataUrl`.
-- Falls back to `config.js` → `localFallback` (`migration/sheet1_import.csv`) when `dataUrl` is empty.
-- Uses `fetch(..., { cache: 'no-store' })` so pressing **Refresh** picks up Sheet edits.
+- Falls back to `config.js` → `localFallback` if needed.
+- Uses `fetch(..., { cache: 'no-store' })` so **Refresh** picks up Sheet edits.
 - Parses quoted CSV fields, including escaped quotes and embedded newlines.
 - Shows only posters where `Quantity > 0`.
 - Instant client-side search across title, year, sticker code, and public notes.
 - Builds sticker colour filter chips only when at least one colour exists; currently hidden.
-- Renders a responsive poster grid with `loading="lazy"`.
+- Renders a responsive poster grid with `loading="lazy"` and the ActOne-style cards.
 - Tap/click opens a modal with the poster, title, optional year, optional notes, and the sticker badge.
 - Blank years are handled as absent; no `undefined` is displayed.
 - All sheet text is rendered with `textContent`.
@@ -123,21 +121,60 @@ Current data decisions:
 
 ### Volunteer page — `admin.html` + `admin.js`
 
-- Explains which Sheet fields to edit.
-- Lets a volunteer paste a Google Sheets edit link and open it in a new tab.
-- Validates that the link uses `https://docs.google.com/spreadsheets/...`.
-- Does **not** store the link, password, or any credential in browser storage or source code.
+- Accepts the shared PIN at runtime and keeps it only in memory.
+- Loads all posters from the published CSV and shows title, sticker, and quantity.
+- Provides search and **Refresh list**.
+- **Give one away** sends:
+
+  ```js
+  fetch(config.apiUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ token: enteredPin, title: selectedTitle })
+  })
+  ```
+
+- Displays the new quantity returned by the script.
+- Disables the button for quantity `0`.
+- Rejects an invalid PIN, clears it, and hides the stock panel.
+- Also allows a volunteer to paste a private Google Sheets edit link and open it in a new tab; the link is not stored.
 
 ### Styling — `styles.css`
 
 - Matches the ActOne Cinema look: beige background, black header/footer, burgundy brand, amber active state.
 - Uses Bebas Neue for headings/buttons and Roboto for body text.
 - Glass-style cards, `10px` radii, strong shadows, and a button shine effect.
+- Same ActOne favicon is used on both pages via `assets/favicons/`.
 - Mobile-first and high-contrast enough for foyer use.
 
 ---
 
-## 7. Deployment
+## 7. Apps Script Endpoint — `gas/Code.gs`
+
+Deployed as a Web App:
+
+- **Execute as:** `Me`
+- **Who has access:** `Anyone`
+
+Behaviour:
+
+- `doGet()` is a harmless health check.
+- `doPost()`:
+  - parses a `text/plain` JSON body;
+  - checks `token` against Script Property `BOX_OFFICE_TOKEN`;
+  - finds the exact `Title` in `Sheet1`;
+  - rejects missing or duplicate titles;
+  - wraps the write in `LockService.getScriptLock().waitLock(10000)`;
+  - subtracts `1` from `Quantity`, never below zero;
+  - returns `{ ok: true, title, quantity }` or `{ ok: false, error }`.
+
+The endpoint does **not** read or write any other column.
+
+For future code changes, use **Deploy → Manage deployments → Edit → New version → Deploy** so the URL stays the same.
+
+---
+
+## 8. Deployment
 
 ### Google Sheet
 
@@ -145,6 +182,17 @@ Current data decisions:
 2. Use **File → Share → Publish to web** to publish **only `Sheet1`** as CSV.
 3. Copy the published CSV URL into `config.js` → `dataUrl`.
 4. Share the normal edit link privately with volunteers. Do not put it in Git.
+
+### Apps Script
+
+1. Open **Extensions → Apps Script** from the Sheet.
+2. Paste `gas/Code.gs`.
+3. Set Script Property `BOX_OFFICE_TOKEN` to the shared PIN.
+4. Run `testAuthorisation()` once and grant access.
+5. Deploy as a web app with **Execute as: Me**, **Who has access: Anyone**.
+6. Copy the `/exec` URL into `config.js` → `apiUrl`.
+
+A personal Google account is sufficient. Google may show an “unverified app” warning during first authorisation; this is normal for a personal script.
 
 ### GitHub Pages
 
@@ -156,36 +204,38 @@ Current data decisions:
 3. Public site: `https://wbgrok.github.io/A1-Posters-Catalogue/`
 4. Foyer QR codes should point to that URL.
 
-Data changes require only a Sheet edit and a page refresh. Code changes require a normal commit and push.
+Data changes need a Sheet edit or giveaway action only. Frontend or script changes need a commit/push and, for `gas/Code.gs`, a new deployment version.
 
 ---
 
-## 8. Guardrails
+## 9. Guardrails
 
-- **No secrets in Git:** no passwords, PINs, tokens, or private edit links in `config.js`, HTML, JS, CSS, CSVs, or documentation.
+- **No secrets in Git:** no PINs, passwords, tokens, or private edit links in `config.js`, HTML, JS, CSS, CSVs, or documentation.
 - **Public tab only:** `Sheet1` is published, so it must contain only the seven public fields listed above.
-- **Private edit link:** treat the Google Sheets edit link as the volunteer credential; share it out of band.
+- **Shared PIN:** `BOX_OFFICE_TOKEN` lives only in Apps Script Script Properties; the frontend asks for it at runtime and does not store it.
+- **Safe writes:** the endpoint uses a script lock and exact-title matching.
 - **URL hygiene:** only `https://` or same-origin relative `assets/` paths may be assigned to `img.src`.
 - **No unescaped HTML from data:** use `textContent`, never `innerHTML`, for sheet-derived values.
 - **Keep it £0 and simple:** plain HTML, CSS, and vanilla JavaScript. No frameworks, npm build chain, or paid services.
 - **Do not commit `raw_export/`:** it is ignored and retained locally only.
-- **Confirm before editing live data:** generated CSVs are for review and import; agents must not change the live Sheet without confirmation.
+- **Confirm before editing live data:** generated CSVs are for review and import; agents must not change the live Sheet directly without confirmation.
 
 ---
 
-## 9. Current Status
+## 10. Current Status
 
-Implemented and pushed:
+Implemented:
 
-- Published-CSV data flow.
-- CSV-driven public frontend with search, refresh, modal, and sticker badge.
-- Separate volunteer page.
-- 57 optimised poster images.
+- Published-CSV public frontend with search, refresh, modal, and sticker badge.
+- Separate volunteer page with PIN unlock and one-click giveaway buttons.
+- Apps Script endpoint with lock, exact-title lookup, and quantity decrement.
+- 57 optimised poster images and ActOne-style favicon.
 - Migration CSVs and repeatable tools.
 - ActOne-style stylesheet.
 
-Remaining manual steps:
+Remaining manual/volume-dependent work:
 
-- Keep `Year` blank until confirmed values are entered directly in `Sheet1`.
+- Fill in `Year` directly in `Sheet1` when confirmed.
 - Share the private edit link with volunteers.
 - Maintain only public fields in `Sheet1`.
+- Test the full volunteer flow on a phone after the next push.
