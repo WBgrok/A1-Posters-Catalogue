@@ -6,7 +6,10 @@
 - [x] Moved the unzipped XLSX internals to `raw_export/` and added it to `.gitignore`; files remain on disk locally.
 - [x] Confirmed the main data and design decisions (see below).
 - [x] Added a minimal GitHub Pages stub (`index.html`, `admin.html`, `config.js`, CSS/JS, `assets/posters/`).
-- [ ] Commit and push the stub, then enable GitHub Pages.
+- [x] User committed/pushed the stub; GitHub Pages and the Apps Script deployment are reachable.
+- [x] Extracted 57 mapped poster images into `assets/posters/` (about 3.1 MB total, max 99 KB each).
+- [x] Generated `migration/extracted.csv`, `migration/years.csv`, and `migration/sheet1_import.csv`.
+- [ ] Confirm the open data questions below, then build the full API/frontend against them.
 - [ ] Resolve the few remaining research/formatting details before finalising the migration CSV.
 - [ ] Obtain explicit confirmation before changing the live Google Sheet or deploying the Apps Script API.
 
@@ -24,7 +27,7 @@ No live data has been modified during planning. The volunteer password has been 
 - Default `Quantity` is `1`, with these exceptions:
   - `Brides` = `2`
   - `MadFabulous` = `2`
-  - `The Last King` = `3`
+  - `The Lost King` = `3` (confirmed from the user's “The Last King” note; the export contains The Lost King).
 - The following are already out of stock and must be set to `Quantity = 0`:
   - `La sonnambula (Royal Ballet)`
   - `How to blow up a pipeline (approx)`
@@ -41,10 +44,13 @@ No live data has been modified during planning. The volunteer password has been 
 
 ## Remaining questions
 
-- [ ] Should the `℗`/`P` sticker also appear in `Public Notes`, or only as the sticker badge?
+- [x] The `℗`/`P` sticker appears only as the sticker badge, not in `Public Notes`.
 - [ ] Where meaningful parentheticals exist, confirm whether they become `Public Notes` (for example “poster has more text”) or are dropped from the normalised title.
-- [ ] Confirm how uncertain/multiple release years (remakes, live recordings, tours) should be recorded.
-- [ ] Supply the deployed Apps Script Web App URL later; until then the stub runs in placeholder mode.
+- [ ] Supply the deployed Apps Script Web App URL (public URL, safe to share).
+- [ ] Confirm whether an existing `gas/Code.gs` should be adapted, or whether I should write it from scratch.
+- [ ] Confirm that `ADMIN_PASSWORD` has been set in Apps Script Script Properties.
+- [ ] Confirm whether the live sheet still needs `sheet1_import.csv` imported, or already has the target headers/data.
+- [x] Leave all `Year` values blank for now; the user will populate them later directly in `Sheet1`.
 
 ## Audit notes from the local export
 
@@ -96,7 +102,7 @@ No live data has been modified during planning. The volunteer password has been 
 - [ ] Populate `In Stock` consistently with `Quantity > 0`.
 - [ ] Apply the confirmed quantity overrides and out-of-stock values; do not leave duplicates or blank quantities.
 - [ ] Set `Sticker Number` to `P` on every row and leave `Sticker Colour` blank unless later instructed.
-- [ ] Decide the `Public Notes` treatment for the `P` sticker and parenthetical title details.
+- [ ] Decide the `Public Notes` treatment for parenthetical title details; the `P` sticker is represented only by `Sticker Number`.
 - [ ] Validate the CSV: expected row count, non-empty titles, valid relative image paths, integer quantities, and consistent `P` sticker values.
 - [ ] Present the CSV, image map, normalised titles, and year research for review before any live import.
 
