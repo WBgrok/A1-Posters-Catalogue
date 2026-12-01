@@ -43,6 +43,7 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Added A–Z jump links and alphabetical letter headings to both public and admin pages.
 - [x] Restored the proven nested letter-group / poster-grid layout from 373c132 after a container-level grid change broke the card layout; asset URLs are cache-busted.
 - [x] Alphabetical sorting and A–Z groups ignore leading “The” and “A” on both pages.
+- [x] Fixed card caption contrast: resting titles are dark on light, hover/focus titles are white on burgundy with an amber sticker.
 - [x] Added `gas/Code.gs`, favicon, and Apps Script setup notes to documentation.
 
 ## Remaining checks

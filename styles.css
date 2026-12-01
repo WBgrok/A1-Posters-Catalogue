@@ -161,7 +161,7 @@ button {
   position: relative;
   overflow: hidden;
   background: var(--brand);
-  color: var(--surface) !important;
+  color: var(--surface);
   border: none;
   box-shadow: inset 1px 1px 0 var(--inset-highlight), inset 0 0 5px var(--inset-highlight);
   font-family: var(--font-title);
@@ -371,6 +371,21 @@ button:disabled {
   font-weight: 700;
   letter-spacing: 0.5px;
   text-transform: uppercase;
+}
+
+.poster-card:hover,
+.poster-card:focus-visible {
+  color: var(--surface);
+}
+
+.poster-card:hover .poster-caption,
+.poster-card:focus-visible .poster-caption {
+  background: var(--brand);
+}
+
+.poster-card:hover .poster-sticker,
+.poster-card:focus-visible .poster-sticker {
+  color: var(--accent);
 }
 
 .poster-dialog {
