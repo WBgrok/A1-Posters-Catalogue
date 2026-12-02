@@ -46,6 +46,7 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Alphabetical sorting and A–Z groups ignore leading “The” and “A” on both pages.
 - [x] Fixed card caption contrast: resting titles are dark on light, hover/focus titles are white on burgundy with an amber sticker.
 - [x] Added `gas/Code.gs`, favicon, and Apps Script setup notes to documentation.
+- [x] Added `tools/sync_sheet1.py` and wired promo generation to refresh before building.
 
 ## Remaining checks
 

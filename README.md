@@ -34,7 +34,9 @@ The published CSV URL and Apps Script URL are both public. The volunteer PIN and
 | `assets/favicons/` | ActOne Cinema favicon files |
 | `gas/Code.gs` | Apps Script read, giveaway, and add endpoint |
 | `migration/` | Generated import CSVs |
+| `promos/` | Generated promo composites and QR codes |
 | `tools/` | Extraction/build scripts |
+| `tools/sync_sheet1.py` | Refreshes the local Sheet1 CSV from the remote sheet |
 | `tools/add_poster_local.py` | Ignored, local-only owner script; contains the admin PIN |
 | `raw_export/` | Ignored raw XLSX internals, retained locally only |
 

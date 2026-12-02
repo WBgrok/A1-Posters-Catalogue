@@ -46,7 +46,9 @@ No frameworks, npm build chain, database, or paid service are used.
 | `assets/favicons/` | ActOne Cinema favicon files |
 | `gas/Code.gs` | Apps Script read, giveaway, and add endpoint |
 | `migration/` | Generated CSVs used to review/import the data |
+| `promos/` | Generated promo composites and QR codes |
 | `tools/` | Repeatable extraction and CSV build scripts |
+| `tools/sync_sheet1.py` | Refreshes `migration/sheet1_import.csv` from the remote Sheet1 |
 | `tools/add_poster_local.py` | Ignored local owner helper; resizes the image, adds the row, and contains the admin PIN |
 | `raw_export/` | Ignored raw unzipped XLSX internals; retained locally only |
 | `README.md` | Setup and volunteer handoff documentation |
@@ -66,6 +68,7 @@ The original source was an uncompressed `.xlsx` export of the cinema's Google Sh
 - Images in `xl/media/` were mapped to rows using `drawings/drawing1.xml` and its relationships, not by filename order.
 - `tools/extract_export.py` performs the mapping and image conversion.
 - `tools/add_poster_local.py` applies the same image rules to each newly added poster before calling the endpoint.
+- `tools/sync_sheet1.py` refreshes `migration/sheet1_import.csv` from Apps Script or the published CSV before promo generation.
 - `tools/build_import_csv.py` combines the extracted data with `migration/years.csv` to produce `migration/sheet1_import.csv`.
 
 Generated images:
