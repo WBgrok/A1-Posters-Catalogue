@@ -93,7 +93,11 @@ Use the local, Git-ignored `tools/add_poster_local.py` helper. Set `ADMIN_PIN` i
 python tools/add_poster_local.py "Film Title" "https://example.com/quad.jpg" --notes "Small crease"
 ```
 
-You can also pass a site-relative path such as `assets/posters/film-title.jpg` if the image has been committed and pushed to GitHub Pages. The script adds one row with `Quantity=1`, `Sticker Number=P`, blank `Year` and `Sticker Colour`, and your optional notes. Titles must be unique.
+The helper downloads the image (or reads a local file), resizes it to a maximum width of 640px, converts it to a progressive JPEG under 100 KB, and saves it as `assets/posters/<slug>.jpg`. It then adds a row pointing at that local path. Aspect ratio is preserved — it does not crop — so unusually tall or wide images produce a warning but still display with letterboxing.
+
+Passing a local path works too, e.g. `photo.jpg` or `assets/posters/film-title.jpg`. If the target filename already exists, add `--overwrite` to replace it.
+
+The script adds one row with `Quantity=1`, `Sticker Number=P`, blank `Year` and `Sticker Colour`, and your optional notes. Titles must be unique. **Commit and push the generated image after a successful run**, otherwise GitHub Pages will not serve it.
 
 Before the script works, deploy the updated `gas/Code.gs` as a **new version** of the existing web app. The `/exec` URL stays the same.
 

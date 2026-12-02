@@ -51,7 +51,7 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 
 - [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so `doGet` serves live JSON.
 - [ ] Set `ADMIN_TOKEN` in Apps Script Script Properties and `ADMIN_PIN` in the ignored local helper.
-- [ ] Test one add-poster run and confirm the new row appears after Refresh.
+- [ ] Test one add-poster run, commit/push the resized image, and confirm the new row appears after Refresh.
 - [ ] Commit and push the latest changes.
 - [ ] Open `admin.html` on a phone:
   - enter the PIN;

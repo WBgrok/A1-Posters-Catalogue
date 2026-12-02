@@ -47,7 +47,7 @@ No frameworks, npm build chain, database, or paid service are used.
 | `gas/Code.gs` | Apps Script read, giveaway, and add endpoint |
 | `migration/` | Generated CSVs used to review/import the data |
 | `tools/` | Repeatable extraction and CSV build scripts |
-| `tools/add_poster_local.py` | Ignored local owner helper; contains the admin PIN |
+| `tools/add_poster_local.py` | Ignored local owner helper; resizes the image, adds the row, and contains the admin PIN |
 | `raw_export/` | Ignored raw unzipped XLSX internals; retained locally only |
 | `README.md` | Setup and volunteer handoff documentation |
 | `TODO.md` | Current task list and decisions |
@@ -65,6 +65,7 @@ The original source was an uncompressed `.xlsx` export of the cinema's Google Sh
 - `Sheet1` originally contained 58 title rows and 57 floating images. Row 12 was blank.
 - Images in `xl/media/` were mapped to rows using `drawings/drawing1.xml` and its relationships, not by filename order.
 - `tools/extract_export.py` performs the mapping and image conversion.
+- `tools/add_poster_local.py` applies the same image rules to each newly added poster before calling the endpoint.
 - `tools/build_import_csv.py` combines the extracted data with `migration/years.csv` to produce `migration/sheet1_import.csv`.
 
 Generated images:
@@ -73,7 +74,7 @@ Generated images:
 - Maximum width `640px`.
 - Target size roughly 40–100 KB per JPEG.
 - Clean slugs based on normalised titles.
-- Current total is about 3.1 MB for 57 posters.
+- Current total is about 3.0 MB for 57 posters.
 
 ---
 
