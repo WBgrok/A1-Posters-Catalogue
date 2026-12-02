@@ -398,6 +398,8 @@ button:disabled {
   width: min(34rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
   padding: 1.5rem;
+  background: var(--surface);
+  border-color: var(--border);
   color: var(--ink);
   overflow: auto;
 }

@@ -148,7 +148,7 @@ Current data decisions:
 
 - Matches the ActOne Cinema look: beige background, black header/footer, burgundy brand, amber active state.
 - Uses Bebas Neue for headings/buttons and Roboto for body text.
-- Glass-style cards, `10px` radii, strong shadows, and a button shine effect. Resting cards use dark ink text on a light caption; hover/focus switches to white text on burgundy with an amber sticker.
+- Glass-style cards, `10px` radii, strong shadows, and a button shine effect. Resting cards use dark ink text on a light caption; hover/focus switches to white text on burgundy with an amber sticker. The detail dialog uses a solid light background so text stays readable over the dark backdrop.
 - Same ActOne favicon is used on both pages via `assets/favicons/`.
 - Mobile-first and high-contrast enough for foyer use.
 

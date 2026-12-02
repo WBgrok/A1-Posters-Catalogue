@@ -114,7 +114,7 @@ Site URL:
 
 Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation. Titles are alphabetised ignoring a leading “The” or “A”, e.g. *The Lost King* is filed under **L**.
 
-The two HTML files load CSS and JavaScript with a `?v=6` suffix. Bump that number when shipping frontend changes so browsers fetch the new files instead of a cached copy.
+The two HTML files load CSS and JavaScript with a `?v=7` suffix. Bump that number when shipping frontend changes so browsers fetch the new files instead of a cached copy.
 
 ## Security notes
 
