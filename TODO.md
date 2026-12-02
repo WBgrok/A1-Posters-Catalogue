@@ -5,17 +5,18 @@
 The site uses a hybrid of two free Google services:
 
 - Public reads come from the **same Apps Script web app** via `doGet`, so quantity changes appear immediately.
-- Volunteer “Give one away” writes go through `doPost`.
+- Volunteer “Give one away” and owner “add poster” writes go through `doPost`.
 - The published `Sheet1` CSV and local import CSV are fallbacks only.
 - There is no client-side PIN storage, no database, and no paid service.
 
 ```text
-Public site ── GET ──> Apps Script ── reads ──> Sheet1
-Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
+Public site  ── GET ──>  Apps Script ── reads ──> Sheet1
+Admin page   ── POST ─>  Apps Script ── writes ─> Sheet1 Quantity
+Owner script ── POST ─>  Apps Script ── writes ─> Sheet1 new row
 Published CSV = fallback only
 ```
 
-The published CSV URL and Apps Script URL are public configuration in `config.js`. The shared PIN is stored only as `BOX_OFFICE_TOKEN` in Apps Script Script Properties.
+The published CSV URL and Apps Script URL are public configuration in `config.js`. The volunteer PIN is `BOX_OFFICE_TOKEN`; the owner PIN is `ADMIN_TOKEN`, both stored only in Apps Script Script Properties.
 
 ## Completed
 
@@ -49,6 +50,8 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 ## Remaining checks
 
 - [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so `doGet` serves live JSON.
+- [ ] Set `ADMIN_TOKEN` in Apps Script Script Properties and `ADMIN_PIN` in the ignored local helper.
+- [ ] Test one add-poster run and confirm the new row appears after Refresh.
 - [ ] Commit and push the latest changes.
 - [ ] Open `admin.html` on a phone:
   - enter the PIN;
@@ -70,8 +73,8 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 
 - [ ] Patrons can browse, search, and identify the `P` sticker without signing in.
 - [ ] Volunteers can reduce stock in one click from `admin.html`.
-- [ ] Catalogue owner can add and edit posters directly in the private Sheet.
+- [ ] Catalogue owner can add posters via the ignored local script and edit directly in the private Sheet.
 - [ ] Only the published tab's columns reach the browser.
-- [ ] The PIN is never present in Git or browser storage.
+- [ ] Neither PIN is present in Git or browser storage.
 - [ ] Images and favicon load over GitHub Pages HTTPS.
 - [ ] Total hosting cost remains £0/month.

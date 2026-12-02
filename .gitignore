@@ -8,3 +8,8 @@ tmp/
 .DS_Store
 Thumbs.db
 *.swp
+__pycache__/
+*.pyc
+
+# Owner-only poster adder contains the admin PIN — never commit.
+tools/add_poster_local.py

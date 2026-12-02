@@ -5,19 +5,20 @@ A free, mobile-first catalogue of spare cinema posters hosted on GitHub Pages.
 The site uses two small Google services:
 
 - a **published CSV** for public read-only data;
-- a **Google Apps Script web app** for the volunteer “Give one away” action.
+- a **Google Apps Script web app** for the volunteer “Give one away” action and the owner-only “add poster” action.
 
 There is no framework, build step, database bill, or paid plan.
 
 ## Data flow
 
 ```text
-Public site ── GET ──> Apps Script ── reads ──> Sheet1
-Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
+Public site  ── GET ──>  Apps Script ── reads ──> Sheet1
+Admin page   ── POST ─>  Apps Script ── writes ─> Sheet1 Quantity
+Owner script ── POST ─>  Apps Script ── writes ─> Sheet1 new row
 Published CSV = fallback only
 ```
 
-The published CSV URL and Apps Script URL are both public. The shared PIN is **not** public: it lives only in Apps Script Script Properties.
+The published CSV URL and Apps Script URL are both public. The volunteer PIN and the owner PIN are **not** public: they live only in Apps Script Script Properties.
 
 ## Files
 
@@ -31,9 +32,10 @@ The published CSV URL and Apps Script URL are both public. The shared PIN is **n
 | `styles.css` | ActOne Cinema-inspired styling |
 | `assets/posters/` | Optimised poster JPEGs |
 | `assets/favicons/` | ActOne Cinema favicon files |
-| `gas/Code.gs` | Apps Script giveaway endpoint |
+| `gas/Code.gs` | Apps Script read, giveaway, and add endpoint |
 | `migration/` | Generated import CSVs |
 | `tools/` | Extraction/build scripts |
+| `tools/add_poster_local.py` | Ignored, local-only owner script; contains the admin PIN |
 | `raw_export/` | Ignored raw XLSX internals, retained locally only |
 
 ## Public data setup
@@ -52,9 +54,9 @@ A personal Google account is sufficient. You do not need Google Workspace or a p
 1. Open the Sheet and choose **Extensions → Apps Script**.
 2. Paste the contents of `gas/Code.gs` into the editor and save.
 3. Open **Project Settings → Script Properties**.
-4. Add a property:
-   - Name: `BOX_OFFICE_TOKEN`
-   - Value: your shared volunteer PIN
+4. Add two properties:
+   - `BOX_OFFICE_TOKEN` — the shared volunteer PIN used by `admin.html`
+   - `ADMIN_TOKEN` — your own PIN used only by the local add-poster script
 5. Run `testAuthorisation()` once and grant access.
    - With a personal account, Google may show “This app isn’t verified”.
    - Choose **Advanced → Go to [project name] (unsafe)**; you are authorising your own script.
@@ -83,9 +85,19 @@ The script finds the exact title in `Sheet1`, subtracts `1` from `Quantity`, and
 
 The PIN is held only in memory for that page session. It is not written to browser storage or source code. An incorrect PIN produces a prominent red warning.
 
-### Adding or editing posters
+### Adding posters (owner only)
 
-Poster rows are added and maintained directly in `Sheet1` by the catalogue owner. The volunteer page is for marking posters as given away; front of house staff do not need the Sheet edit link.
+Use the local, Git-ignored `tools/add_poster_local.py` helper. Set `ADMIN_PIN` in that file to the same value as the `ADMIN_TOKEN` Script Property, then run:
+
+```bash
+python tools/add_poster_local.py "Film Title" "https://example.com/quad.jpg" --notes "Small crease"
+```
+
+You can also pass a site-relative path such as `assets/posters/film-title.jpg` if the image has been committed and pushed to GitHub Pages. The script adds one row with `Quantity=1`, `Sticker Number=P`, blank `Year` and `Sticker Colour`, and your optional notes. Titles must be unique.
+
+Before the script works, deploy the updated `gas/Code.gs` as a **new version** of the existing web app. The `/exec` URL stays the same.
+
+For editing `Year`, `Sticker Colour`, or existing notes, continue to edit `Sheet1` directly with the private edit link. Front of house staff do not need that link.
 
 ## Public site
 
@@ -107,14 +119,16 @@ The two HTML files load CSS and JavaScript with a `?v=6` suffix. Bump that numbe
 ## Security notes
 
 - The published CSV exposes **every column in the published tab**. Keep internal notes, contacts, costs, and private data in another unpublished tab.
-- The Apps Script URL is public, but the endpoint rejects requests without the correct PIN.
-- Do not put the PIN in `config.js`, `app.js`, `admin.js`, `gas/Code.gs`, CSVs, or documentation.
+- The Apps Script URL is public, but each write action rejects requests without its correct PIN.
+- Do not put either PIN in `config.js`, `app.js`, `admin.js`, `gas/Code.gs`, CSVs, or documentation.
+- `tools/add_poster_local.py` is ignored by Git because it contains `ADMIN_PIN`. Never force-add it.
 - The Google Sheets **edit** link is a secret; the catalogue owner keeps it out of the website and Git.
 - Image URLs are restricted to `https://...` or same-origin relative `assets/...` paths.
 - Sheet text is rendered with `textContent`, never `innerHTML`.
 
 ## Maintenance
 
+- New rows added by the helper default to Quantity `1` and sticker `P`.
 - `Year` values are currently blank and can be filled directly in `Sheet1`.
 - Quantity `0` hides a poster; no `In Stock` column is used.
 - Sticker `P` is the current batch identifier.

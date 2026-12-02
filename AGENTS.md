@@ -5,7 +5,7 @@
 A free (£0/month), mobile-first online catalogue of spare film posters for a local community cinema.
 
 - **Patrons** scan a QR code in the foyer and browse available posters with no sign-in. They can search by title, year, sticker, or note, tap a poster to enlarge it, and see the exact sticker to request at the box office. Posters are not alphabetised in the rack, so the sticker is the key identifier.
-- **Volunteers** can reduce stock in one click from `admin.html`. The catalogue owner maintains poster rows directly in the private Google Sheet. No volunteer needs a Google account or Sheet access for the one-click action.
+- **Volunteers** can reduce stock in one click from `admin.html`. The catalogue owner adds rows with a local, Git-ignored Python helper. No volunteer needs a Google account or Sheet access.
 
 This file describes the **current implementation**.
 
@@ -14,17 +14,19 @@ This file describes the **current implementation**.
 ## 2. Current Architecture
 
 ```text
-Public site ── GET ──> Apps Script ── reads ──> Sheet1
-Admin page ── POST ──> Apps Script ── writes ──> Sheet1 Quantity
+Public site  ── GET ──>  Apps Script ── reads ──> Sheet1
+Admin page   ── POST ─>  Apps Script ── writes ─> Sheet1 Quantity
+Owner script ── POST ─>  Apps Script ── writes ─> Sheet1 new row
 Published CSV = fallback only
 ```
 
 - **Google Sheets** is the data store. `Sheet1` is also published as a public CSV for fallback, but the live site reads through Apps Script so quantity changes appear immediately.
 - **GitHub Pages** hosts the static frontend, poster images, and favicon.
-- **Google Apps Script** provides one write action: decrement `Quantity` for an exact title.
+- **Google Apps Script** provides two write actions: decrement `Quantity` for an exact title, and append a new poster row.
 - The published CSV URL and Apps Script URL are public configuration in `config.js`.
-- The shared volunteer PIN is stored only in Apps Script Script Properties as `BOX_OFFICE_TOKEN`.
-- The Google Sheets **edit link** is a separate private credential used by the catalogue owner to add rows and maintain year/notes directly.
+- The volunteer PIN is stored only in Apps Script Script Properties as `BOX_OFFICE_TOKEN`.
+- A separate owner PIN is stored only as `ADMIN_TOKEN` and hard-coded in the ignored `tools/add_poster_local.py`.
+- The Google Sheets **edit link** remains private for direct year/notes edits.
 
 No frameworks, npm build chain, database, or paid service are used.
 
@@ -42,9 +44,10 @@ No frameworks, npm build chain, database, or paid service are used.
 | `config.js` | Public `dataUrl`, `apiUrl`, and `localFallback`; no secrets |
 | `assets/posters/` | Optimised JPEG posters served directly by GitHub Pages |
 | `assets/favicons/` | ActOne Cinema favicon files |
-| `gas/Code.gs` | Apps Script giveaway endpoint |
+| `gas/Code.gs` | Apps Script read, giveaway, and add endpoint |
 | `migration/` | Generated CSVs used to review/import the data |
 | `tools/` | Repeatable extraction and CSV build scripts |
+| `tools/add_poster_local.py` | Ignored local owner helper; contains the admin PIN |
 | `raw_export/` | Ignored raw unzipped XLSX internals; retained locally only |
 | `README.md` | Setup and volunteer handoff documentation |
 | `TODO.md` | Current task list and decisions |
@@ -161,16 +164,12 @@ Deployed as a Web App:
 Behaviour:
 
 - `doGet()` returns whitelisted rows as JSON so quantity changes appear immediately; `?action=health` remains a lightweight check.
-- `doPost()`:
-  - parses a `text/plain` JSON body;
-  - checks `token` against Script Property `BOX_OFFICE_TOKEN`;
-  - finds the exact `Title` in `Sheet1`;
-  - rejects missing or duplicate titles;
-  - wraps the write in `LockService.getScriptLock().waitLock(10000)`;
-  - subtracts `1` from `Quantity`, never below zero;
-  - returns `{ ok: true, title, quantity }` or `{ ok: false, error }`.
+- `doPost()` parses a `text/plain` JSON body and dispatches on `action` (default `give`):
+  - `action: 'give'` checks `BOX_OFFICE_TOKEN`, finds the exact `Title`, and subtracts `1` from `Quantity`, never below zero;
+  - `action: 'add'` checks `ADMIN_TOKEN`, validates the title/notes/image URL, rejects duplicate titles, and appends a new row.
+- Both write actions use `LockService.getScriptLock().waitLock(10000)` and return `{ ok: true, ... }` or `{ ok: false, error }`.
 
-The endpoint does **not** read or write any other column.
+New rows default to `Quantity = 1`, `Sticker Number = P`, blank `Year` and `Sticker Colour`, with optional `Public Notes`. The giveaway action still touches only `Quantity`.
 
 For future code changes, use **Deploy → Manage deployments → Edit → New version → Deploy** so the URL stays the same.
 
@@ -189,7 +188,7 @@ For future code changes, use **Deploy → Manage deployments → Edit → New ve
 
 1. Open **Extensions → Apps Script** from the Sheet.
 2. Paste `gas/Code.gs`.
-3. Set Script Property `BOX_OFFICE_TOKEN` to the shared PIN.
+3. Set Script Properties `BOX_OFFICE_TOKEN` (volunteer PIN) and `ADMIN_TOKEN` (owner PIN).
 4. Run `testAuthorisation()` once and grant access.
 5. Deploy as a web app with **Execute as: Me**, **Who has access: Anyone**.
 6. Copy the `/exec` URL into `config.js` → `apiUrl`.
@@ -214,7 +213,7 @@ Data changes need a Sheet edit or giveaway action only. Frontend or script chang
 
 - **No secrets in Git:** no PINs, passwords, tokens, or private edit links in `config.js`, HTML, JS, CSS, CSVs, or documentation.
 - **Public tab only:** `Sheet1` is published, so it must contain only the seven public fields listed above.
-- **Shared PIN:** `BOX_OFFICE_TOKEN` lives only in Apps Script Script Properties; the frontend asks for it at runtime and does not store it.
+- **Two PINs:** `BOX_OFFICE_TOKEN` is for giveaways and is asked for at runtime; `ADMIN_TOKEN` is for adding rows and lives only in Apps Script plus the ignored local script.
 - **Safe writes:** the endpoint uses a script lock and exact-title matching.
 - **URL hygiene:** only `https://` or same-origin relative `assets/` paths may be assigned to `img.src`.
 - **No unescaped HTML from data:** use `textContent`, never `innerHTML`, for sheet-derived values.
@@ -230,13 +229,14 @@ Implemented:
 
 - Published-CSV public frontend with search, refresh, modal, and sticker badge.
 - Separate volunteer page with PIN unlock and one-click giveaway buttons.
-- Apps Script endpoint with lock, exact-title lookup, and quantity decrement.
+- Apps Script endpoint with lock, exact-title lookup, quantity decrement, and owner-only row adds.
 - 57 optimised poster images and ActOne-style favicon.
 - Migration CSVs and repeatable tools.
 - ActOne-style stylesheet.
 
 Remaining manual/volume-dependent work:
 
+- Set `ADMIN_TOKEN` and `ADMIN_PIN` in the local helper before adding posters.
 - Fill in `Year` directly in `Sheet1` when confirmed.
 - Keep the private edit link with the catalogue owner only.
 - Maintain only public fields in `Sheet1`.
