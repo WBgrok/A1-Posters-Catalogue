@@ -9,7 +9,10 @@ Generated from the in-stock posters in `assets/posters/` by `build_promos.py`.
 - `composite_stack.jpg` — six posters stacked diagonally
 - `composite_scatter.jpg` — seven posters in a loose overlapping grid
 - `composite_hero.jpg` — four posters behind one large feature poster
-- `composite_fan_with_qr.jpg` — the fan option with a QR panel, ready to print
+- `composite_fan_with_qr.jpg` — fan option with a tight panel containing the QR and the line “Scan to see our full catalogue!”
+- `composite_scatter_with_qr.jpg` — scatter option with the same tight QR panel
+- `composite_scatter_with_qr_b.jpg` and `composite_scatter_with_qr_c.jpg` — two more scatter options with different poster selections
+- `contact_sheet_qr.jpg` — all four QR-built-in options side by side
 
 All composites are 1800×1350 JPEGs.
 

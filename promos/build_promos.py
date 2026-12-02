@@ -214,44 +214,42 @@ def make_qr_image() -> Image.Image:
     return image.resize((1200, 1200), Image.Resampling.NEAREST)
 
 
-def add_qr_panel(composite: Image.Image, qr: Image.Image) -> Image.Image:
+def add_qr_panel(
+    composite: Image.Image,
+    qr: Image.Image,
+    position: tuple[int, int] = (1420, 930),
+) -> Image.Image:
     image = composite.copy()
     draw = ImageDraw.Draw(image, "RGBA")
+
+    caption = "Scan to see our full catalogue!"
+    font = load_font(24, bold=True)
+    caption_box = draw.textbbox((0, 0), caption, font=font)
+    caption_width = caption_box[2] - caption_box[0]
+    caption_height = caption_box[3] - caption_box[1]
+
+    padding = 18
+    gap = 6
+    qr_size = 300
+    panel_width = max(qr_size, caption_width) + padding * 2
+    panel_height = padding + qr_size + gap + caption_height + padding
+    x, y = position
+
     draw.rounded_rectangle(
-        [1080, 870, 1760, 1320],
-        radius=28,
-        fill=(255, 255, 251, 245),
+        [x, y, x + panel_width, y + panel_height],
+        radius=18,
+        fill=(255, 255, 251, 250),
         outline=(*BRAND, 255),
-        width=6,
+        width=5,
     )
 
-    small_qr = qr.resize((350, 350), Image.Resampling.NEAREST)
-    image.paste(small_qr, (1115, 920))
+    small_qr = qr.resize((qr_size, qr_size), Image.Resampling.NEAREST)
+    image.paste(small_qr, (x + padding, y + padding))
 
-    draw.text(
-        (1510, 955),
-        "SCAN FOR",
-        font=load_font(48, bold=True),
-        fill=BRAND,
-    )
-    draw.text(
-        (1510, 1015),
-        "THE POSTER",
-        font=load_font(42, bold=True),
-        fill=INK,
-    )
-    draw.text(
-        (1510, 1065),
-        "CATALOGUE",
-        font=load_font(42, bold=True),
-        fill=INK,
-    )
-    draw.text(
-        (1510, 1165),
-        "Ask at the desk for P",
-        font=load_font(26),
-        fill=INK,
-    )
+    text_x = x + (panel_width - caption_width) / 2 - caption_box[0]
+    text_y = y + padding + qr_size + gap - caption_box[1]
+    draw.text((text_x, text_y), caption, font=font, fill=INK)
+
     return image
 
 
@@ -351,9 +349,28 @@ def main() -> None:
     labelled_qr.save(OUT_DIR / "qr_public_url_labelled.png")
     print("Wrote", OUT_DIR / "qr_public_url_labelled.png")
 
-    with_qr = add_qr_panel(composites["composite_fan.jpg"], qr)
-    with_qr.save(OUT_DIR / "composite_fan_with_qr.jpg", quality=92, optimize=True)
+    qr_composites = {}
+
+    fan_with_qr = add_qr_panel(composites["composite_fan.jpg"], qr)
+    fan_with_qr.save(OUT_DIR / "composite_fan_with_qr.jpg", quality=92, optimize=True)
     print("Wrote", OUT_DIR / "composite_fan_with_qr.jpg")
+    qr_composites["composite_fan_with_qr.jpg"] = fan_with_qr
+
+    scatter_sources = {
+        "composite_scatter_with_qr.jpg": composites["composite_scatter.jpg"],
+        "composite_scatter_with_qr_b.jpg": build_scatter(paths, seed=71),
+        "composite_scatter_with_qr_c.jpg": build_scatter(paths, seed=97),
+    }
+
+    for name, source in scatter_sources.items():
+        version = add_qr_panel(source, qr)
+        version.save(OUT_DIR / name, quality=92, optimize=True)
+        print("Wrote", OUT_DIR / name)
+        qr_composites[name] = version
+
+    contact_sheet_qr = make_contact_sheet(qr_composites)
+    contact_sheet_qr.save(OUT_DIR / "contact_sheet_qr.jpg", quality=88, optimize=True)
+    print("Wrote", OUT_DIR / "contact_sheet_qr.jpg")
 
 
 if __name__ == "__main__":
