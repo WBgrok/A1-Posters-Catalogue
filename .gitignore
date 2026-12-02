@@ -1,9 +1,3 @@
-# Generated/local poster and favicon assets — retained locally but never committed.
-assets/posters/*.jpg
-assets/posters/thumbs/*.jpg
-assets/favicons/*.png
-assets/favicons/*.ico
-
 # Raw, unzipped XLSX export — retained locally but never committed.
 raw_export/
 
