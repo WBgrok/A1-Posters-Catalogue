@@ -138,12 +138,23 @@
     return '';
   }
 
+  function withVersion(imageUrl) {
+    if (!imageUrl || config.assetVersion === undefined || !/^(?:https:\/\/|\.\/)?assets\//i.test(imageUrl)) {
+      return imageUrl;
+    }
+    const version = 'v=' + encodeURIComponent(config.assetVersion);
+    if (/[?&]v=[^&]*/.test(imageUrl)) {
+      return imageUrl.replace(/([?&]v=)[^&]*/, '$1' + config.assetVersion);
+    }
+    return imageUrl + (imageUrl.includes('?') ? '&' : '?') + version;
+  }
+
   function thumbnailUrl(imageUrl) {
     // The Sheet still stores the master path; the stock list loads the smaller copy.
     if (!imageUrl || /^https:\/\//i.test(imageUrl)) {
       return imageUrl;
     }
-    return imageUrl.replace(/^(\.\/)?(assets\/posters\/)([^/]+)$/i, '$1$2thumbs/$3');
+    return withVersion(imageUrl.replace(/^(\.\/)?(assets\/posters\/)([^/]+)$/i, '$1$2thumbs/$3'));
   }
 
   function stickerLabel(record) {

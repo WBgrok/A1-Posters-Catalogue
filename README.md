@@ -130,7 +130,7 @@ Site URL:
 
 Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation. Titles are alphabetised ignoring a leading “The” or “A”, e.g. *The Lost King* is filed under **L**.
 
-The two HTML files load CSS and JavaScript with a `?v=7` suffix. Bump that number when shipping frontend changes so browsers fetch the new files instead of a cached copy.
+The two HTML files load CSS and JavaScript with a `?v=8` suffix. Bump that number in both HTML files when shipping frontend changes so browsers fetch the new files instead of a cached copy. `config.js` also has `assetVersion`, which is appended as `?v=8` to local poster/thumbnail URLs; bump it when replacing image files with the same names.
 
 ## Security notes
 

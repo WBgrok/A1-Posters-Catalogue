@@ -119,6 +119,7 @@ Current data decisions:
 - Fetches live JSON from `config.js` → `apiUrl` via `doGet`.
 - Falls back to `config.js` → `dataUrl`, then `localFallback`, only when `apiUrl` is not configured.
 - Uses `fetch(..., { cache: 'no-store' })` so **Refresh** picks up Sheet edits.
+- **Every change to any page's CSS, JavaScript, or HTML must bump the cache-busting `?v=N` number on the script/stylesheet tags in both `index.html` and `admin.html`.** Otherwise GitHub Pages visitors keep seeing the old version. Bump `config.js` → `assetVersion` too when replacing image files with the same filenames.
 - Parses quoted CSV fields, including escaped quotes and embedded newlines.
 - Shows only posters where `Quantity > 0`.
 - Instant client-side search across title, year, sticker code, and public notes.
@@ -211,7 +212,7 @@ A personal Google account is sufficient. Google may show an “unverified app”
 3. Public site: `https://wbgrok.github.io/A1-Posters-Catalogue/`
 4. Foyer QR codes should point to that URL.
 
-Data changes need a Sheet edit or giveaway action only. Frontend or script changes need a commit/push and, for `gas/Code.gs`, **Deploy → Manage deployments → Edit → New version → Deploy** so the same URL serves the updated code.
+Data changes need a Sheet edit or giveaway action only. Frontend or script changes need a commit/push **and a `?v=N` bump in both HTML files** (and `assetVersion` in `config.js` if poster images changed). For `gas/Code.gs` changes, also use **Deploy → Manage deployments → Edit → New version → Deploy** so the same URL serves the updated code.
 
 ---
 
