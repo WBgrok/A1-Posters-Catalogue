@@ -14,10 +14,6 @@
   const refreshStock = document.getElementById('refresh-stock');
   const stockList = document.getElementById('stock-list');
 
-  const sheetInput = document.getElementById('sheet-url');
-  const openSheet = document.getElementById('open-sheet');
-  const sheetStatus = document.getElementById('sheet-status');
-
   if (!pinForm || !pinInput || !unlockButton || !status || !stockPanel || !posterSearch || !hideUnavailable || !stockAlphabet || !refreshStock || !stockList) {
     return;
   }
@@ -347,34 +343,6 @@
   });
 
   refreshStock.addEventListener('click', loadStock);
-
-  if (sheetInput && openSheet && sheetStatus) {
-    openSheet.addEventListener('click', function () {
-      const value = sheetInput.value.trim();
-
-      if (!value) {
-        sheetStatus.textContent = 'Paste the volunteer edit link first.';
-        return;
-      }
-
-      let url;
-      try {
-        url = new URL(value);
-      } catch (error) {
-        sheetStatus.textContent = 'That does not look like a valid link.';
-        return;
-      }
-
-      if (url.protocol !== 'https:' || url.hostname !== 'docs.google.com' || !url.pathname.startsWith('/spreadsheets/')) {
-        sheetStatus.textContent = 'Please use an https://docs.google.com/spreadsheets/ edit link.';
-        return;
-      }
-
-      window.open(url.href, '_blank', 'noopener');
-      sheetStatus.textContent = 'Opened the sheet in a new tab.';
-      sheetInput.value = '';
-    });
-  }
 
   buildAlphabet();
 })();

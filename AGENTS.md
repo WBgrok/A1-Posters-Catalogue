@@ -5,7 +5,7 @@
 A free (£0/month), mobile-first online catalogue of spare film posters for a local community cinema.
 
 - **Patrons** scan a QR code in the foyer and browse available posters with no sign-in. They can search by title, year, sticker, or note, tap a poster to enlarge it, and see the exact sticker to request at the box office. Posters are not alphabetised in the rack, so the sticker is the key identifier.
-- **Volunteers** can reduce stock in one click from `admin.html`, or open the private Google Sheet for bulk edits. No volunteer needs a Google account for the one-click action.
+- **Volunteers** can reduce stock in one click from `admin.html`. The catalogue owner maintains poster rows directly in the private Google Sheet. No volunteer needs a Google account or Sheet access for the one-click action.
 
 This file describes the **current implementation**.
 
@@ -24,7 +24,7 @@ Published CSV = fallback only
 - **Google Apps Script** provides one write action: decrement `Quantity` for an exact title.
 - The published CSV URL and Apps Script URL are public configuration in `config.js`.
 - The shared volunteer PIN is stored only in Apps Script Script Properties as `BOX_OFFICE_TOKEN`.
-- The Google Sheets **edit link** is a separate private credential for bulk edits and direct year/notes changes.
+- The Google Sheets **edit link** is a separate private credential used by the catalogue owner to add rows and maintain year/notes directly.
 
 No frameworks, npm build chain, database, or paid service are used.
 
@@ -35,9 +35,9 @@ No frameworks, npm build chain, database, or paid service are used.
 | Path | Purpose |
 | :--- | :--- |
 | `index.html` | Public catalogue page |
-| `admin.html` | Volunteer page: PIN unlock, giveaway buttons, bulk-edit link helper |
+| `admin.html` | Volunteer page: PIN unlock and giveaway buttons |
 | `app.js` | CSV loading, parsing, search, filters, poster modal, refresh |
-| `admin.js` | PIN state, stock list, giveaway API calls, Sheet link opener |
+| `admin.js` | PIN state, stock list, giveaway API calls |
 | `styles.css` | ActOne Cinema-inspired visual styling |
 | `config.js` | Public `dataUrl`, `apiUrl`, and `localFallback`; no secrets |
 | `assets/posters/` | Optimised JPEG posters served directly by GitHub Pages |
@@ -139,7 +139,7 @@ Current data decisions:
 - Displays the new quantity returned by the script.
 - Disables the button for quantity `0`.
 - Rejects an invalid PIN with a prominent error message, clears it, and hides the stock panel.
-- Also allows a volunteer to paste a private Google Sheets edit link and open it in a new tab; the link is not stored.
+- Does not expose the Google Sheets edit link; front of house staff only mark posters as given away.
 
 ### Styling — `styles.css`
 
@@ -183,7 +183,7 @@ For future code changes, use **Deploy → Manage deployments → Edit → New ve
 1. Import `migration/sheet1_import.csv` into `Sheet1`.
 2. Use **File → Share → Publish to web** to publish **only `Sheet1`** as CSV.
 3. Copy the published CSV URL into `config.js` → `dataUrl`.
-4. Share the normal edit link privately with volunteers. Do not put it in Git.
+4. Keep the normal edit link private for the catalogue owner. Do not put it in Git or in the frontend.
 
 ### Apps Script
 
@@ -238,6 +238,6 @@ Implemented:
 Remaining manual/volume-dependent work:
 
 - Fill in `Year` directly in `Sheet1` when confirmed.
-- Share the private edit link with volunteers.
+- Keep the private edit link with the catalogue owner only.
 - Maintain only public fields in `Sheet1`.
 - Test the full volunteer flow on a phone after the next push.

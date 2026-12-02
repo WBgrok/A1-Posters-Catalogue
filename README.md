@@ -24,7 +24,7 @@ The published CSV URL and Apps Script URL are both public. The shared PIN is **n
 | Path | Purpose |
 | :--- | :--- |
 | `index.html` | Public catalogue |
-| `admin.html` | Volunteer page: giveaway buttons and bulk-edit link helper |
+| `admin.html` | Volunteer page: PIN unlock and giveaway buttons |
 | `app.js` | CSV loading, search, filters, poster modal |
 | `admin.js` | PIN prompt, stock list, giveaway API calls |
 | `config.js` | Public `dataUrl` and `apiUrl`; no secrets |
@@ -83,9 +83,9 @@ The script finds the exact title in `Sheet1`, subtracts `1` from `Quantity`, and
 
 The PIN is held only in memory for that page session. It is not written to browser storage or source code. An incorrect PIN produces a prominent red warning.
 
-### Bulk edits
+### Adding or editing posters
 
-For changing years, notes, or multiple quantities, use the **Open the stock sheet** box in `admin.html`. Ask a committee lead for the private Google Sheets edit link; it is deliberately not stored in the website.
+Poster rows are added and maintained directly in `Sheet1` by the catalogue owner. The volunteer page is for marking posters as given away; front of house staff do not need the Sheet edit link.
 
 ## Public site
 
@@ -102,14 +102,14 @@ Site URL:
 
 Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation. Titles are alphabetised ignoring a leading “The” or “A”, e.g. *The Lost King* is filed under **L**.
 
-The two HTML files load CSS and JavaScript with a `?v=4` suffix. Bump that number when shipping frontend changes so browsers fetch the new files instead of a cached copy.
+The two HTML files load CSS and JavaScript with a `?v=5` suffix. Bump that number when shipping frontend changes so browsers fetch the new files instead of a cached copy.
 
 ## Security notes
 
 - The published CSV exposes **every column in the published tab**. Keep internal notes, contacts, costs, and private data in another unpublished tab.
 - The Apps Script URL is public, but the endpoint rejects requests without the correct PIN.
 - Do not put the PIN in `config.js`, `app.js`, `admin.js`, `gas/Code.gs`, CSVs, or documentation.
-- The Google Sheets **edit** link is also a secret; share it out of band only.
+- The Google Sheets **edit** link is a secret; the catalogue owner keeps it out of the website and Git.
 - Image URLs are restricted to `https://...` or same-origin relative `assets/...` paths.
 - Sheet text is rendered with `textContent`, never `innerHTML`.
 

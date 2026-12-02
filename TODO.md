@@ -70,7 +70,7 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 
 - [ ] Patrons can browse, search, and identify the `P` sticker without signing in.
 - [ ] Volunteers can reduce stock in one click from `admin.html`.
-- [ ] Bulk edits remain available through the private Sheet edit link.
+- [ ] Catalogue owner can add and edit posters directly in the private Sheet.
 - [ ] Only the published tab's columns reach the browser.
 - [ ] The PIN is never present in Git or browser storage.
 - [ ] Images and favicon load over GitHub Pages HTTPS.

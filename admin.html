@@ -9,9 +9,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/favicons/favicon-16x16.png">
   <link rel="apple-touch-icon" href="assets/favicons/apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script src="config.js?v=4" defer></script>
-  <script src="admin.js?v=4" defer></script>
+  <link rel="stylesheet" href="styles.css?v=5">
+  <script src="config.js?v=5" defer></script>
+  <script src="admin.js?v=5" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -46,29 +46,6 @@
       </div>
       <nav id="stock-alphabet" class="alphabet" aria-label="Jump to a letter"></nav>
       <div id="stock-list" class="letter-groups" aria-label="Poster stock list"></div>
-    </section>
-
-    <section class="panel">
-      <h2>Open the stock sheet</h2>
-      <p>For bulk edits, ask a committee lead for the private Google Sheets edit link. It is deliberately not stored in this website.</p>
-
-      <label for="sheet-url">Volunteer edit link</label>
-      <div class="toolbar-row">
-        <input id="sheet-url" type="url" placeholder="Paste the Google Sheets edit link here" autocomplete="off">
-        <button id="open-sheet" type="button">Open sheet</button>
-      </div>
-      <p id="sheet-status" class="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel">
-      <h2>What to change</h2>
-      <ul class="instructions">
-        <li><strong>Quantity</strong> — set to <code>0</code> to hide a poster from patrons.</li>
-        <li><strong>Year</strong> — can be filled in whenever a year is confirmed.</li>
-        <li><strong>Public Notes</strong> — short condition or variant notes only.</li>
-        <li><strong>Sticker Number</strong> — currently <code>P</code> for every poster.</li>
-      </ul>
-      <p class="status">After a bulk edit, reload the public catalogue or press Refresh.</p>
     </section>
   </main>
 </body>
