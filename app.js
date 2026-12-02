@@ -129,6 +129,14 @@
     return '';
   }
 
+  function thumbnailUrl(imageUrl) {
+    // The Sheet still stores the master path; cards load the smaller copy.
+    if (!imageUrl || /^https:\/\//i.test(imageUrl)) {
+      return imageUrl;
+    }
+    return imageUrl.replace(/^(\.\/)?(assets\/posters\/)([^/]+)$/i, '$1$2thumbs/$3');
+  }
+
   function quantityOf(value) {
     const number = Number.parseInt(value, 10);
     return Number.isFinite(number) && number > 0 ? number : 0;
@@ -179,11 +187,13 @@
     card.type = 'button';
     card.className = 'poster-card';
 
-    if (poster.imageUrl) {
+    const cardThumb = thumbnailUrl(poster.imageUrl);
+    if (cardThumb) {
       const image = document.createElement('img');
-      image.src = poster.imageUrl;
+      image.src = cardThumb;
       image.alt = 'Poster for ' + poster.title;
       image.loading = 'lazy';
+      image.decoding = 'async';
       card.appendChild(image);
     } else {
       const placeholder = document.createElement('div');

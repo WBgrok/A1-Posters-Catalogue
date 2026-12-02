@@ -30,12 +30,14 @@ The published CSV URL and Apps Script URL are both public. The volunteer PIN and
 | `admin.js` | PIN prompt, stock list, giveaway API calls |
 | `config.js` | Public `dataUrl` and `apiUrl`; no secrets |
 | `styles.css` | ActOne Cinema-inspired styling |
-| `assets/posters/` | Optimised poster JPEGs |
+| `assets/posters/` | Optimised master poster JPEGs (used by the detail modal) |
+| `assets/posters/thumbs/` | 320px thumbnails used by the catalogue and stock grids |
 | `assets/favicons/` | ActOne Cinema favicon files |
 | `gas/Code.gs` | Apps Script read, giveaway, and add endpoint |
 | `migration/` | Generated import CSVs |
 | `promos/` | Generated promo composites and QR codes |
 | `tools/` | Extraction/build scripts |
+| `tools/build_thumbnails.py` | Idempotent thumbnail builder; rerun to repair missing/corrupt files |
 | `tools/sync_sheet1.py` | Refreshes the local Sheet1 CSV from the remote sheet |
 | `tools/add_poster_local.py` | Ignored, local-only owner script; contains the admin PIN |
 | `raw_export/` | Ignored raw XLSX internals, retained locally only |
@@ -95,11 +97,19 @@ Use the local, Git-ignored `tools/add_poster_local.py` helper. Set `ADMIN_PIN` i
 python tools/add_poster_local.py "Film Title" "https://example.com/quad.jpg" --notes "Small crease"
 ```
 
-The helper downloads the image (or reads a local file), resizes it to a maximum width of 640px, converts it to a progressive JPEG under 100 KB, and saves it as `assets/posters/<slug>.jpg`. It then adds a row pointing at that local path. Aspect ratio is preserved — it does not crop — so unusually tall or wide images produce a warning but still display with letterboxing.
+The helper downloads the image (or reads a local file), resizes it to a maximum width of 640px, converts it to a progressive JPEG under 100 KB, and saves it as `assets/posters/<slug>.jpg`. It also creates a 320px thumbnail at `assets/posters/thumbs/<slug>.jpg`. It then adds a row pointing at the master local path; the frontend derives the thumbnail path. Aspect ratio is preserved — it does not crop — so unusually tall or wide images produce a warning but still display with letterboxing.
 
 Passing a local path works too, e.g. `photo.jpg` or `assets/posters/film-title.jpg`. If the target filename already exists, add `--overwrite` to replace it.
 
-The script adds one row with `Quantity=1`, `Sticker Number=P`, blank `Year` and `Sticker Colour`, and your optional notes. Titles must be unique. **Commit and push the generated image after a successful run**, otherwise GitHub Pages will not serve it.
+The script adds one row with `Quantity=1`, `Sticker Number=P`, blank `Year` and `Sticker Colour`, and your optional notes. Titles must be unique. **Commit and push both generated images after a successful run**, otherwise GitHub Pages will not serve them.
+
+If a thumbnail is missing or corrupt, regenerate it without touching the master images:
+
+```bash
+cd tools && python build_thumbnails.py
+```
+
+The tool skips valid thumbnails, so it is safe to rerun. Use `--force` to rebuild all thumbnails or `--check` to report problems without writing files.
 
 Before the script works, deploy the updated `gas/Code.gs` as a **new version** of the existing web app. The `/exec` URL stays the same.
 

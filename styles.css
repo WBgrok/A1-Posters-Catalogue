@@ -486,6 +486,24 @@ button:disabled {
 }
 
 .stock-info {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-width: 0;
+}
+
+.stock-thumb {
+  display: block;
+  flex: 0 0 auto;
+  width: 56px;
+  height: 42px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: #d8d4c8;
+}
+
+.stock-text {
   min-width: 0;
 }
 

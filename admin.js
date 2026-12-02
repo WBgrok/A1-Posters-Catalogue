@@ -124,6 +124,28 @@
     return Number.isFinite(number) && number > 0 ? number : 0;
   }
 
+  function safeImageUrl(rawUrl) {
+    const value = (rawUrl || '').trim();
+    if (!value) {
+      return '';
+    }
+    if (/^https:\/\//i.test(value)) {
+      return value;
+    }
+    if (/^(?:\.\/)?assets\//i.test(value)) {
+      return new URL(value, document.baseURI).href;
+    }
+    return '';
+  }
+
+  function thumbnailUrl(imageUrl) {
+    // The Sheet still stores the master path; the stock list loads the smaller copy.
+    if (!imageUrl || /^https:\/\//i.test(imageUrl)) {
+      return imageUrl;
+    }
+    return imageUrl.replace(/^(\.\/)?(assets\/posters\/)([^/]+)$/i, '$1$2thumbs/$3');
+  }
+
   function stickerLabel(record) {
     const colour = record['Sticker Colour'] || '';
     const number = record['Sticker Number'] || '';
@@ -171,6 +193,20 @@
           const info = document.createElement('div');
           info.className = 'stock-info';
 
+          const thumbUrl = thumbnailUrl(poster.imageUrl);
+          if (thumbUrl) {
+            const image = document.createElement('img');
+            image.className = 'stock-thumb';
+            image.src = thumbUrl;
+            image.alt = '';
+            image.loading = 'lazy';
+            image.decoding = 'async';
+            info.appendChild(image);
+          }
+
+          const text = document.createElement('div');
+          text.className = 'stock-text';
+
           const title = document.createElement('div');
           title.className = 'stock-title';
           title.textContent = poster.title;
@@ -179,8 +215,9 @@
           meta.className = 'stock-meta';
           meta.textContent = 'Sticker ' + poster.sticker + ' · Quantity ' + poster.quantity;
 
-          info.appendChild(title);
-          info.appendChild(meta);
+          text.appendChild(title);
+          text.appendChild(meta);
+          info.appendChild(text);
 
           const button = document.createElement('button');
           button.type = 'button';
@@ -250,7 +287,8 @@
         return {
           title: record.Title || '',
           quantity: quantityOf(record.Quantity),
-          sticker: stickerLabel(record)
+          sticker: stickerLabel(record),
+          imageUrl: safeImageUrl(record['Image URL'])
         };
       }).filter(function (poster) {
         return poster.title;

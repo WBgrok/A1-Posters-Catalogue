@@ -42,14 +42,16 @@ No frameworks, npm build chain, database, or paid service are used.
 | `admin.js` | PIN state, stock list, giveaway API calls |
 | `styles.css` | ActOne Cinema-inspired visual styling |
 | `config.js` | Public `dataUrl`, `apiUrl`, and `localFallback`; no secrets |
-| `assets/posters/` | Optimised JPEG posters served directly by GitHub Pages |
+| `assets/posters/` | Optimised master JPEG posters served by GitHub Pages; used in the detail modal |
+| `assets/posters/thumbs/` | 320px thumbnails used by catalogue cards and the admin stock list |
 | `assets/favicons/` | ActOne Cinema favicon files |
 | `gas/Code.gs` | Apps Script read, giveaway, and add endpoint |
 | `migration/` | Generated CSVs used to review/import the data |
 | `promos/` | Generated promo composites and QR codes |
 | `tools/` | Repeatable extraction and CSV build scripts |
 | `tools/sync_sheet1.py` | Refreshes `migration/sheet1_import.csv` from the remote Sheet1 |
-| `tools/add_poster_local.py` | Ignored local owner helper; resizes the image, adds the row, and contains the admin PIN |
+| `tools/add_poster_local.py` | Ignored local owner helper; resizes the image and thumbnail, adds the row, and contains the admin PIN |
+| `tools/build_thumbnails.py` | Idempotently builds/repairs `assets/posters/thumbs/` from the master images |
 | `raw_export/` | Ignored raw unzipped XLSX internals; retained locally only |
 | `README.md` | Setup and volunteer handoff documentation |
 | `TODO.md` | Current task list and decisions |
@@ -74,10 +76,10 @@ The original source was an uncompressed `.xlsx` export of the cinema's Google Sh
 Generated images:
 
 - Stored in `assets/posters/`.
-- Maximum width `640px`.
-- Target size roughly 40–100 KB per JPEG.
+- Maximum width `640px`, target 40–100 KB per JPEG, used in the detail modal.
+- Thumbnails in `assets/posters/thumbs/`: maximum width `320px`, target under 45 KB, used by card/stock grids.
 - Clean slugs based on normalised titles.
-- Current total is about 3.0 MB for 57 posters.
+- Current masters total about 3.0 MB for 57 posters; thumbnails about 1.1 MB.
 
 ---
 
@@ -122,8 +124,8 @@ Current data decisions:
 - Instant client-side search across title, year, sticker code, and public notes.
 - Posters are sorted alphabetically, ignoring a leading “The” or “A”; A–Z jump links scroll to the matching letter group, whose heading is hidden when that letter has no posters.
 - Builds sticker colour filter chips only when at least one colour exists; currently hidden.
-- Renders a responsive poster grid with `loading="lazy"` and 4:3 landscape tiles whose titles sit beside the image.
-- Tap/click opens a modal with the poster, title, optional year, optional notes, and the sticker badge.
+- Renders a responsive poster grid with `loading="lazy"`, `decoding="async"`, and 4:3 landscape tiles whose titles sit beside the image. Cards load the thumbnail derived from the `Image URL` master path.
+- Tap/click opens a modal with the full-size poster, title, optional year, optional notes, and the sticker badge.
 - Blank years are handled as absent; no `undefined` is displayed.
 - All sheet text is rendered with `textContent`.
 - Image URLs are restricted to `https://...` or same-origin relative `assets/...` paths.
@@ -131,7 +133,7 @@ Current data decisions:
 ### Volunteer page — `admin.html` + `admin.js`
 
 - Accepts the shared PIN at runtime and keeps it only in memory.
-- Loads all posters from the published CSV and shows title, sticker, and quantity.
+- Loads all posters from the published CSV and shows a small thumbnail, title, sticker, and quantity.
 - Provides search, A–Z jump links, **Hide unavailable**, and **Refresh list**.
 - **Give one away** sends:
 
@@ -219,7 +221,7 @@ Data changes need a Sheet edit or giveaway action only. Frontend or script chang
 - **Public tab only:** `Sheet1` is published, so it must contain only the seven public fields listed above.
 - **Two PINs:** `BOX_OFFICE_TOKEN` is for giveaways and is asked for at runtime; `ADMIN_TOKEN` is for adding rows and lives only in Apps Script plus the ignored local script.
 - **Safe writes:** the endpoint uses a script lock and exact-title matching.
-- **URL hygiene:** only `https://` or same-origin relative `assets/` paths may be assigned to `img.src`.
+- **URL hygiene:** only `https://` or same-origin relative `assets/` paths may be assigned to `img.src`; card/stock images use `assets/posters/thumbs/`, while the modal uses the master.
 - **No unescaped HTML from data:** use `textContent`, never `innerHTML`, for sheet-derived values.
 - **Keep it £0 and simple:** plain HTML, CSS, and vanilla JavaScript. No frameworks, npm build chain, or paid services.
 - **Do not commit `raw_export/`:** it is ignored and retained locally only.

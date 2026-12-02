@@ -47,12 +47,14 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Fixed card caption contrast: resting titles are dark on light, hover/focus titles are white on burgundy with an amber sticker.
 - [x] Added `gas/Code.gs`, favicon, and Apps Script setup notes to documentation.
 - [x] Added `tools/sync_sheet1.py` and wired promo generation to refresh before building.
+- [x] Generated 57 thumbnails in `assets/posters/thumbs/` and an idempotent `tools/build_thumbnails.py` repair tool.
+- [x] Public cards and admin stock rows load thumbnails; the modal keeps the full-size master.
 
 ## Remaining checks
 
 - [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so `doGet` serves live JSON.
 - [ ] Set `ADMIN_TOKEN` in Apps Script Script Properties and `ADMIN_PIN` in the ignored local helper.
-- [ ] Test one add-poster run, commit/push the resized image, and confirm the new row appears after Refresh.
+- [ ] Test one add-poster run, commit/push both the resized image and thumbnail, and confirm the new row appears after Refresh.
 - [ ] Commit and push the latest changes.
 - [ ] Open `admin.html` on a phone:
   - enter the PIN;
