@@ -307,7 +307,7 @@ button:disabled {
 
 .poster-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
   gap: 1.25rem;
 }
 
@@ -320,7 +320,9 @@ button:disabled {
 }
 
 .poster-card {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: stretch;
   width: 100%;
   min-width: 0;
   padding: 0;
@@ -335,10 +337,10 @@ button:disabled {
   display: block;
   width: 100%;
   max-width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  align-self: center;
   background: #d8d4c8;
-  border-bottom: 1px solid var(--border);
 }
 
 .poster-placeholder {
@@ -349,17 +351,23 @@ button:disabled {
 }
 
 .poster-caption {
-  padding: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0.75rem;
   background: rgba(255, 255, 255, 0.35);
+  border-left: 1px solid var(--border);
 }
 
 .poster-title {
   font-family: var(--font-title);
-  font-size: 1.45rem;
+  font-size: 1.3rem;
   font-weight: 400;
   letter-spacing: 0.5px;
   line-height: 1.05;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .poster-sticker {
@@ -522,7 +530,7 @@ button:disabled {
   }
 
   .poster-grid {
-    grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
     gap: 0.85rem;
   }
 

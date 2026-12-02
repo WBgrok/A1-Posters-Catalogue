@@ -115,7 +115,7 @@ Current data decisions:
 - Instant client-side search across title, year, sticker code, and public notes.
 - Posters are sorted alphabetically, ignoring a leading “The” or “A”; A–Z jump links scroll to the matching letter group, whose heading is hidden when that letter has no posters.
 - Builds sticker colour filter chips only when at least one colour exists; currently hidden.
-- Renders a responsive poster grid with `loading="lazy"` and the ActOne-style cards.
+- Renders a responsive poster grid with `loading="lazy"` and 4:3 landscape tiles whose titles sit beside the image.
 - Tap/click opens a modal with the poster, title, optional year, optional notes, and the sticker badge.
 - Blank years are handled as absent; no `undefined` is displayed.
 - All sheet text is rendered with `textContent`.
