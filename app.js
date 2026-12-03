@@ -222,7 +222,7 @@
 
     const sticker = document.createElement('div');
     sticker.className = 'poster-sticker';
-    sticker.textContent = 'Sticker ' + stickerLabel(poster);
+    sticker.textContent = 'Sticker (batch): ' + stickerLabel(poster);
 
     caption.appendChild(title);
     caption.appendChild(sticker);
@@ -265,7 +265,7 @@
 
     const ask = document.createElement('p');
     ask.className = 'ask-line';
-    ask.textContent = 'Ask at the desk for: ' + stickerLabel(poster);
+    ask.textContent = 'Sticker (batch): ' + stickerLabel(poster);
     dialogBody.appendChild(ask);
 
     if (typeof dialog.showModal === 'function') {
