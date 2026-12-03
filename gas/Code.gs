@@ -204,6 +204,7 @@ function givePoster(payload) {
 function addPoster(payload) {
   const title = String(payload.title || '').trim();
   const stickerNumber = String(payload.stickerNumber || '').trim();
+  const quantity = payload.quantity === undefined ? 1 : Number(payload.quantity);
   const imageUrl = String(payload.imageUrl || '').trim();
   const notes = String(payload.notes || '').trim();
 
@@ -213,6 +214,10 @@ function addPoster(payload) {
 
   if (!stickerNumber) {
     return jsonResponse({ ok: false, error: 'Missing sticker number' });
+  }
+
+  if (!Number.isInteger(quantity) || quantity < 0) {
+    return jsonResponse({ ok: false, error: 'Quantity must be a non-negative integer' });
   }
 
   if (!imageUrl) {
@@ -291,7 +296,7 @@ function addPoster(payload) {
 
     row[columns.title - 1] = title;
     row[columns.year - 1] = '';
-    row[columns.quantity - 1] = 1;
+    row[columns.quantity - 1] = quantity;
     row[columns.colour - 1] = '';
     row[columns.number - 1] = stickerNumber;
     row[columns.image - 1] = imageUrl;
@@ -304,7 +309,7 @@ function addPoster(payload) {
       action: 'add',
       title: title,
       stickerNumber: stickerNumber,
-      quantity: 1
+      quantity: quantity
     });
   } finally {
     lock.releaseLock();
