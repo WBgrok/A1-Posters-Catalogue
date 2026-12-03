@@ -101,13 +101,18 @@ def varied_picks(
     rng = random.Random(seed)
     candidates = list(paths)
     rng.shuffle(candidates)
+    # Keep a seed-dependent subset so variants do not all converge on the
+    # same few high-contrast posters.
+    shortlist = max(count * 3, 12)
+    candidates = candidates[:shortlist]
 
     picks: list[Path] = []
     for path in required or []:
-        if path not in candidates:
+        if path not in paths:
             raise SystemExit("Selected poster is not available: {}".format(path.name))
         picks.append(path)
-        candidates.remove(path)
+        if path in candidates:
+            candidates.remove(path)
 
     if len(picks) >= count or not candidates:
         return picks[:count]
@@ -117,12 +122,19 @@ def varied_picks(
         best = None
         best_distance = -1
         for path in candidates:
-            distance = min(
-                sum((a - b) ** 2 for a, b in zip(colours[path], colours[other]))
-                for other in picks
+            distance = (
+                min(
+                    sum((a - b) ** 2 for a, b in zip(colours[path], colours[other]))
+                    for other in picks
+                )
+                if picks
+                else 0
             )
-            if distance > best_distance:
-                best_distance = distance
+            # Seeded jitter keeps the colour preference but lets each
+            # variant choose different fillers.
+            score = distance * (0.65 + 0.70 * rng.random())
+            if score > best_distance:
+                best_distance = score
                 best = path
         picks.append(best)
         candidates.remove(best)
@@ -200,7 +212,8 @@ def build_fan(
         ((1165, 680), 1000, 5),
         ((900, 650), 1080, 0),
     ]
-    for path, (center, width, angle) in zip(picks, specs):
+    # Paste in reverse so the first pick (the middle poster) ends up on top.
+    for path, (center, width, angle) in reversed(list(zip(picks, specs))):
         paste_layer(canvas, path, center, width, angle)
     return canvas.convert("RGB")
 
@@ -211,9 +224,12 @@ def build_stack(
     canvas = new_canvas()
     picks = varied_picks(paths, 6, seed, required)
     rng = random.Random(seed + 1)
-    for index, path in enumerate(picks):
-        center = (520 + index * 150, 420 + index * 125)
-        angle = rng.uniform(-5, 5)
+    # Paste in reverse so the first pick ends up on top.
+    placements = [
+        ((520 + index * 150, 420 + index * 125), rng.uniform(-5, 5))
+        for index, path in enumerate(picks)
+    ]
+    for path, (center, angle) in reversed(list(zip(picks, placements))):
         paste_layer(canvas, path, center, 880, angle)
     return canvas.convert("RGB")
 
@@ -223,7 +239,7 @@ def build_scatter(
 ) -> Image.Image:
     canvas = new_canvas()
     picks = varied_picks(paths, 7, seed, required)
-    # Middle first, then corners, then top/bottom middle.
+    # Middle is the first pick and is pasted last, so it sits on top.
     specs = [
         ((900, 670), 720, 0),
         ((430, 390), 620, -7),
@@ -233,7 +249,7 @@ def build_scatter(
         ((900, 350), 640, 4),
         ((900, 980), 660, -3),
     ]
-    for path, (center, width, angle) in zip(picks, specs):
+    for path, (center, width, angle) in reversed(list(zip(picks, specs))):
         paste_layer(canvas, path, center, width, angle)
     return canvas.convert("RGB")
 
@@ -250,7 +266,8 @@ def build_hero(
         ((1230, 920), 820, -8),
         ((900, 675), 1060, -1),
     ]
-    for path, (center, width, angle) in zip(picks, specs):
+    # Paste in reverse so the first pick (the middle poster) ends up on top.
+    for path, (center, width, angle) in reversed(list(zip(picks, specs))):
         paste_layer(canvas, path, center, width, angle)
     return canvas.convert("RGB")
 
