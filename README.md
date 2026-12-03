@@ -99,7 +99,7 @@ python tools/add_poster_local.py "Film Title" P "https://example.com/quad.jpg" -
 
 The helper downloads the image (or reads a local file), resizes it to a maximum width of 640px, converts it to a progressive JPEG under 100 KB, and saves it as `assets/posters/<slug>.jpg`. It also creates a 320px thumbnail at `assets/posters/thumbs/<slug>.jpg`. It then adds a row pointing at the master local path; the frontend derives the thumbnail path. Aspect ratio is preserved — it does not crop — so unusually tall or wide images produce a warning but still display with letterboxing.
 
-Passing a local path works too, e.g. `photo.jpg` or `assets/posters/film-title.jpg`. If the target filename already exists, add `--overwrite` to replace it.
+Passing a local image path works too, e.g. `photo.jpg`, `./images/poster.webp`, `assets/posters/film-title.jpg`, `~/Downloads/poster.png`, or an absolute path. Relative paths are checked from the current working directory first, then the repository root. If the target filename already exists, add `--overwrite` to replace it.
 
 The sticker code is mandatory; pass it as the second argument (for example `P`, `12`, or `A4`). The script adds one row with that `Sticker Number`, blank `Year` and `Sticker Colour`, and your optional notes. Quantity defaults to `1`; use `--quantity N` to set a different non-negative stock count. Titles must be unique. **Commit and push both generated images after a successful run**, otherwise GitHub Pages will not serve them.
 
@@ -130,7 +130,7 @@ Site URL:
 
 Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation. Titles are alphabetised ignoring a leading “The” or “A”, e.g. *The Lost King* is filed under **L**.
 
-The two HTML files load CSS and JavaScript with a `?v=8` suffix. Bump that number in both HTML files when shipping frontend changes so browsers fetch the new files instead of a cached copy. `config.js` also has `assetVersion`, which is appended as `?v=8` to local poster/thumbnail URLs; bump it when replacing image files with the same names.
+The two HTML files load CSS and JavaScript with a `?v=9` suffix. Bump that number in both HTML files when shipping frontend changes so browsers fetch the new files instead of a cached copy. `config.js` also has `assetVersion`, which is appended as `?v=9` to local poster/thumbnail URLs; bump it when replacing image files with the same names.
 
 ## Security notes
 
