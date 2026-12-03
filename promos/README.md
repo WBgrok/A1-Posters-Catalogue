@@ -34,8 +34,11 @@ Requires Pillow and qrcode:
 ```bash
 python -m pip install Pillow qrcode
 python promos/build_promos.py
+python promos/build_promos.py "The Lost King" Brides MadFabulous
 ```
 
 `build_promos.py` first runs `tools/sync_sheet1.py`, which refreshes `migration/sheet1_import.csv` from Apps Script (falling back to the published CSV). It then skips posters with `Quantity = 0`. Use `--no-sync` if you want to build from the current local CSV without a network call.
 
-The random seeds are fixed, so rerunning with the same data produces the same layouts.
+You can supply up to seven film names positionally. Spaces are turned into hyphens to match the poster filenames, so `"The Lost King"` uses `assets/posters/the-lost-king.jpg`. Names are quoted only because of the spaces in the shell. Named posters take priority in this order: middle, top left, bottom left, top right, bottom right, top middle, bottom middle. Any remaining scatter locations are filled randomly. Other composites also include the named posters first.
+
+The random seeds are fixed, so rerunning with the same data and film names produces the same layouts.

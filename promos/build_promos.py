@@ -1,12 +1,8 @@
 #!/usr/bin/env python3
-"""Build layered poster promo images and a QR code for the public catalogue.
+"""Build layered poster promos and a QR code for the public catalogue.
 
 Refreshes migration/sheet1_import.csv from the remote Sheet1 first, so
 zero-quantity posters are excluded. Use --no-sync to skip that step.
-
-Run from anywhere:
-    python promos/build_promos.py
-
 Outputs are written next to this script in promos/.
 Requires Pillow and qrcode.
 """
@@ -34,6 +30,17 @@ BG = (230, 226, 214, 255)
 SURFACE = (255, 255, 251, 255)
 INK = (24, 22, 23)
 BRAND = (150, 8, 12)
+
+# Preferred placement order, in the order used by the scatter layout specs.
+PREFERRED_SLOTS = (
+    "middle",
+    "top left",
+    "bottom left",
+    "top right",
+    "bottom right",
+    "top middle",
+    "bottom middle",
+)
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
@@ -80,15 +87,32 @@ def average_colour(path: Path) -> tuple[int, int, int]:
         return image.convert("RGB").resize((1, 1)).getpixel((0, 0))
 
 
-def varied_picks(paths: list[Path], count: int, seed: int) -> list[Path]:
-    """Greedily choose posters with different average colours."""
+def varied_picks(
+    paths: list[Path],
+    count: int,
+    seed: int,
+    required: list[Path] | None = None,
+) -> list[Path]:
+    """Greedily choose posters with different average colours.
+
+    Required posters are placed first, in the supplied order. The remaining
+    slots are filled from the other posters, if available.
+    """
     rng = random.Random(seed)
     candidates = list(paths)
     rng.shuffle(candidates)
 
-    colours = {path: average_colour(path) for path in candidates}
-    picks = [candidates.pop()]
+    picks: list[Path] = []
+    for path in required or []:
+        if path not in candidates:
+            raise SystemExit("Selected poster is not available: {}".format(path.name))
+        picks.append(path)
+        candidates.remove(path)
 
+    if len(picks) >= count or not candidates:
+        return picks[:count]
+
+    colours = {path: average_colour(path) for path in candidates + picks}
     while len(picks) < count:
         best = None
         best_distance = -1
@@ -125,6 +149,26 @@ def rotated_poster(path: Path, width: int, angle: float) -> Image.Image:
     return image.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
 
 
+def resolve_named_posters(names: list[str], available: list[Path]) -> list[Path]:
+    """Resolve film names to available poster paths, preserving name order."""
+    by_name = {path.stem: path for path in available}
+    resolved: list[Path] = []
+
+    for name in names:
+        slug = name.strip().lower().replace(" ", "-")
+        slug = slug.replace("'", "").replace("–", "-").replace("—", "-")
+        if slug not in by_name:
+            raise SystemExit(
+                "No in-stock poster named '{}' (expected {}.jpg).".format(name, slug)
+            )
+        path = by_name[slug]
+        if path in resolved:
+            raise SystemExit("Poster specified more than once: {}".format(path.name))
+        resolved.append(path)
+
+    return resolved
+
+
 def paste_layer(
     canvas: Image.Image,
     path: Path,
@@ -144,9 +188,11 @@ def paste_layer(
     canvas.paste(layer, (x, y), layer)
 
 
-def build_fan(paths: list[Path], seed: int) -> Image.Image:
+def build_fan(
+    paths: list[Path], seed: int, required: list[Path] | None = None
+) -> Image.Image:
     canvas = new_canvas()
-    picks = varied_picks(paths, 5, seed)
+    picks = varied_picks(paths, 5, seed, required)
     specs = [
         ((430, 740), 940, -10),
         ((1370, 740), 940, 10),
@@ -159,9 +205,11 @@ def build_fan(paths: list[Path], seed: int) -> Image.Image:
     return canvas.convert("RGB")
 
 
-def build_stack(paths: list[Path], seed: int) -> Image.Image:
+def build_stack(
+    paths: list[Path], seed: int, required: list[Path] | None = None
+) -> Image.Image:
     canvas = new_canvas()
-    picks = varied_picks(paths, 6, seed)
+    picks = varied_picks(paths, 6, seed, required)
     rng = random.Random(seed + 1)
     for index, path in enumerate(picks):
         center = (520 + index * 150, 420 + index * 125)
@@ -170,26 +218,31 @@ def build_stack(paths: list[Path], seed: int) -> Image.Image:
     return canvas.convert("RGB")
 
 
-def build_scatter(paths: list[Path], seed: int) -> Image.Image:
+def build_scatter(
+    paths: list[Path], seed: int, required: list[Path] | None = None
+) -> Image.Image:
     canvas = new_canvas()
-    picks = varied_picks(paths, 7, seed)
+    picks = varied_picks(paths, 7, seed, required)
+    # Middle first, then corners, then top/bottom middle.
     specs = [
-        ((430, 390), 620, -7),
-        ((900, 350), 640, 4),
-        ((1370, 400), 620, -4),
-        ((420, 930), 640, 6),
-        ((900, 980), 660, -3),
-        ((1390, 920), 620, 7),
         ((900, 670), 720, 0),
+        ((430, 390), 620, -7),
+        ((420, 930), 640, 6),
+        ((1370, 400), 620, -4),
+        ((1390, 920), 620, 7),
+        ((900, 350), 640, 4),
+        ((900, 980), 660, -3),
     ]
     for path, (center, width, angle) in zip(picks, specs):
         paste_layer(canvas, path, center, width, angle)
     return canvas.convert("RGB")
 
 
-def build_hero(paths: list[Path], seed: int) -> Image.Image:
+def build_hero(
+    paths: list[Path], seed: int, required: list[Path] | None = None
+) -> Image.Image:
     canvas = new_canvas()
-    picks = varied_picks(paths, 5, seed)
+    picks = varied_picks(paths, 5, seed, required)
     specs = [
         ((570, 430), 820, -11),
         ((1230, 430), 820, 10),
@@ -307,6 +360,15 @@ def make_contact_sheet(composites: dict[str, Image.Image]) -> Image.Image:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "films",
+        nargs="*",
+        metavar="FILM",
+        help=(
+            "Up to seven film names, with spaces turned into hyphens to match "
+            "the poster filenames; quote names containing spaces"
+        ),
+    )
+    parser.add_argument(
         "--no-sync",
         action="store_true",
         help="Skip refreshing migration/sheet1_import.csv first",
@@ -325,12 +387,25 @@ def main() -> None:
     paths = available_posters()
     if len(paths) < 7:
         raise SystemExit("Need at least seven in-stock posters to build promos.")
+    if len(args.films) > 7:
+        raise SystemExit("Supply at most seven film names.")
+
+    required = resolve_named_posters(args.films, paths)
+    if required:
+        print(
+            "Named posters: {}".format(
+                ", ".join(
+                    "{} = {}".format(path.stem, slot)
+                    for path, slot in zip(required, PREFERRED_SLOTS)
+                )
+            )
+        )
 
     composites = {
-        "composite_fan.jpg": build_fan(paths, seed=11),
-        "composite_stack.jpg": build_stack(paths, seed=23),
-        "composite_scatter.jpg": build_scatter(paths, seed=37),
-        "composite_hero.jpg": build_hero(paths, seed=53),
+        "composite_fan.jpg": build_fan(paths, seed=11, required=required),
+        "composite_stack.jpg": build_stack(paths, seed=23, required=required),
+        "composite_scatter.jpg": build_scatter(paths, seed=37, required=required),
+        "composite_hero.jpg": build_hero(paths, seed=53, required=required),
     }
 
     for name, image in composites.items():
@@ -358,8 +433,12 @@ def main() -> None:
 
     scatter_sources = {
         "composite_scatter_with_qr.jpg": composites["composite_scatter.jpg"],
-        "composite_scatter_with_qr_b.jpg": build_scatter(paths, seed=71),
-        "composite_scatter_with_qr_c.jpg": build_scatter(paths, seed=97),
+        "composite_scatter_with_qr_b.jpg": build_scatter(
+            paths, seed=71, required=required
+        ),
+        "composite_scatter_with_qr_c.jpg": build_scatter(
+            paths, seed=97, required=required
+        ),
     }
 
     for name, source in scatter_sources.items():
