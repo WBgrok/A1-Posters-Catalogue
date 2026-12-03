@@ -94,14 +94,14 @@ The PIN is held only in memory for that page session. It is not written to brows
 Use the local, Git-ignored `tools/add_poster_local.py` helper. Set `ADMIN_PIN` in that file to the same value as the `ADMIN_TOKEN` Script Property, then run:
 
 ```bash
-python tools/add_poster_local.py "Film Title" "https://example.com/quad.jpg" --notes "Small crease"
+python tools/add_poster_local.py "Film Title" P "https://example.com/quad.jpg" --notes "Small crease"
 ```
 
 The helper downloads the image (or reads a local file), resizes it to a maximum width of 640px, converts it to a progressive JPEG under 100 KB, and saves it as `assets/posters/<slug>.jpg`. It also creates a 320px thumbnail at `assets/posters/thumbs/<slug>.jpg`. It then adds a row pointing at the master local path; the frontend derives the thumbnail path. Aspect ratio is preserved — it does not crop — so unusually tall or wide images produce a warning but still display with letterboxing.
 
 Passing a local path works too, e.g. `photo.jpg` or `assets/posters/film-title.jpg`. If the target filename already exists, add `--overwrite` to replace it.
 
-The script adds one row with `Quantity=1`, `Sticker Number=P`, blank `Year` and `Sticker Colour`, and your optional notes. Titles must be unique. **Commit and push both generated images after a successful run**, otherwise GitHub Pages will not serve them.
+The sticker code is mandatory; pass it as the second argument (for example `P`, `12`, or `A4`). The script adds one row with `Quantity=1`, that `Sticker Number`, blank `Year` and `Sticker Colour`, and your optional notes. Titles must be unique. **Commit and push both generated images after a successful run**, otherwise GitHub Pages will not serve them.
 
 If a thumbnail is missing or corrupt, regenerate it without touching the master images:
 

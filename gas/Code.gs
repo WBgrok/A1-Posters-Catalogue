@@ -203,11 +203,16 @@ function givePoster(payload) {
 
 function addPoster(payload) {
   const title = String(payload.title || '').trim();
+  const stickerNumber = String(payload.stickerNumber || '').trim();
   const imageUrl = String(payload.imageUrl || '').trim();
   const notes = String(payload.notes || '').trim();
 
   if (!title) {
     return jsonResponse({ ok: false, error: 'Missing title' });
+  }
+
+  if (!stickerNumber) {
+    return jsonResponse({ ok: false, error: 'Missing sticker number' });
   }
 
   if (!imageUrl) {
@@ -216,6 +221,10 @@ function addPoster(payload) {
 
   if (title.length > 200) {
     return jsonResponse({ ok: false, error: 'Title is too long' });
+  }
+
+  if (stickerNumber.length > 50) {
+    return jsonResponse({ ok: false, error: 'Sticker number is too long' });
   }
 
   if (notes.length > 1000) {
@@ -284,7 +293,7 @@ function addPoster(payload) {
     row[columns.year - 1] = '';
     row[columns.quantity - 1] = 1;
     row[columns.colour - 1] = '';
-    row[columns.number - 1] = 'P';
+    row[columns.number - 1] = stickerNumber;
     row[columns.image - 1] = imageUrl;
     row[columns.notes - 1] = notes;
 
@@ -294,6 +303,7 @@ function addPoster(payload) {
       ok: true,
       action: 'add',
       title: title,
+      stickerNumber: stickerNumber,
       quantity: 1
     });
   } finally {

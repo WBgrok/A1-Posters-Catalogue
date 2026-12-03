@@ -176,7 +176,7 @@ Behaviour:
   - `action: 'add'` checks `ADMIN_TOKEN`, validates the title/notes/image URL, rejects duplicate titles, and appends a new row.
 - Both write actions use `LockService.getScriptLock().waitLock(10000)` and return `{ ok: true, ... }` or `{ ok: false, error }`.
 
-New rows default to `Quantity = 1`, `Sticker Number = P`, blank `Year` and `Sticker Colour`, with optional `Public Notes`. The giveaway action still touches only `Quantity`.
+New rows require a caller-supplied `stickerNumber` (the sticker code patrons request), default to `Quantity = 1`, and have blank `Year` and `Sticker Colour`, with optional `Public Notes`. The giveaway action still touches only `Quantity`.
 
 For future code changes, use **Deploy → Manage deployments → Edit → New version → Deploy** so the URL stays the same.
 
