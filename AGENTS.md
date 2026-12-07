@@ -122,7 +122,7 @@ Current data decisions:
 - Parses quoted CSV fields, including escaped quotes and embedded newlines.
 - Shows only posters where `Quantity > 0`.
 - Instant client-side search across title, year, sticker code, and public notes.
-- Posters are sorted alphabetically, ignoring a leading “The” or “A”; A–Z jump links scroll to the matching letter group, whose heading is hidden when that letter has no posters.
+- Posters are sorted alphabetically, ignoring a leading “The” or “A”; titles starting with a digit are grouped under `0-9`. `0-9` and A–Z jump links scroll to the matching group, whose heading is hidden when that group has no posters.
 - Renders a responsive poster grid with `loading="lazy"`, `decoding="async"`, and 4:3 landscape tiles whose titles sit beside the image. Cards load the thumbnail derived from the `Image URL` master path.
 - Tap/click opens a modal with the full-size poster, title, optional year, optional notes, and the sticker badge.
 - Blank years are handled as absent; no `undefined` is displayed.
@@ -133,7 +133,7 @@ Current data decisions:
 
 - Accepts the shared PIN at runtime and keeps it only in memory.
 - Loads all posters from the published CSV and shows a small thumbnail, title, sticker, and quantity.
-- Provides search, A–Z jump links, **Hide unavailable**, and **Refresh list**.
+- Provides search, `0-9` and A–Z jump links, **Hide unavailable**, and **Refresh list**.
 - **Give one away** sends:
 
   ```js

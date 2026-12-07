@@ -41,9 +41,9 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Added `apiUrl` to `config.js`.
 - [x] Added PIN unlock, poster list, search, Hide unavailable, refresh, and “Give one away” buttons to `admin.html`/`admin.js`; wrong PIN shows a prominent error.
 - [x] Added live JSON reads to `doGet` and switched both pages off the lagging published CSV.
-- [x] Added A–Z jump links and alphabetical letter headings to both public and admin pages.
+- [x] Added `0-9` and A–Z jump links and group headings to both public and admin pages.
 - [x] Restored the proven nested letter-group / poster-grid layout from 373c132 after a container-level grid change broke the card layout; asset URLs are cache-busted.
-- [x] Alphabetical sorting and A–Z groups ignore leading “The” and “A” on both pages.
+- [x] Alphabetical sorting and groups ignore leading “The” and “A” on both pages; digit-leading titles go under `0-9`.
 - [x] Fixed card caption contrast: resting titles are dark on light, hover/focus titles are white on burgundy with an amber sticker.
 - [x] Added `gas/Code.gs`, favicon, and Apps Script setup notes to documentation.
 - [x] Added `tools/sync_sheet1.py` and wired promo generation to refresh before building.
@@ -51,6 +51,7 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Public cards and admin stock rows load thumbnails; the modal keeps the full-size master.
 - [x] Removed obsolete `In Stock` and `Sticker Colour` handling from Apps Script, frontend, helper tools, and docs.
 - [x] Existing titles passed to `add_poster_local.py` now increase `Quantity`; new images are checked/staged first and discarded on duplicates.
+- [x] Confirmed digit-leading titles (for example `20,000 Species of Bees`) display in the catalogue and have their own `0-9` group.
 
 ## Remaining checks
 

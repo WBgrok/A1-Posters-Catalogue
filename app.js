@@ -19,7 +19,7 @@
     return;
   }
 
-  const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const ALPHABET = ['0-9'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''));
 
   const state = {
     posters: [],
@@ -31,7 +31,11 @@
   }
 
   function letterFor(title) {
-    const match = sortTitle(title).match(/[A-Za-z]/);
+    const sorted = sortTitle(title);
+    if (/^[0-9]/.test(sorted)) {
+      return '0-9';
+    }
+    const match = sorted.match(/[A-Za-z]/);
     return match ? match[0].toUpperCase() : '';
   }
 
@@ -41,7 +45,12 @@
       const link = document.createElement('a');
       link.href = '#letter-' + letter;
       link.textContent = letter;
-      link.setAttribute('aria-label', 'Jump to titles beginning with ' + letter);
+      link.setAttribute(
+        'aria-label',
+        letter === '0-9'
+          ? 'Jump to titles beginning with a number'
+          : 'Jump to titles beginning with ' + letter
+      );
       alphabet.appendChild(link);
     });
   }
