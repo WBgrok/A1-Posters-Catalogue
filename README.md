@@ -101,7 +101,7 @@ The helper downloads the image (or reads a local file), resizes it to a maximum 
 
 Passing a local image path works too, e.g. `photo.jpg`, `./images/poster.webp`, `assets/posters/film-title.jpg`, `~/Downloads/poster.png`, or an absolute path. Relative paths are checked from the current working directory first, then the repository root. If the target filename already exists, add `--overwrite` to replace it.
 
-The sticker code is mandatory; pass it as the second argument (for example `P`, `12`, or `A4`). The script adds one row with that `Sticker Number`, a blank `Year`, and your optional notes. Quantity defaults to `1`; use `--quantity N` to set a different non-negative stock count. Titles must be unique. **Commit and push both generated images after a successful run**, otherwise GitHub Pages will not serve them.
+The sticker code is mandatory; pass it as the second argument (for example `P`, `12`, or `A4`). The script adds one row with that `Sticker Number`, a blank `Year`, and your optional notes. Quantity defaults to `1`; use `--quantity N` to set a different non-negative stock count. If the title already exists in `Sheet1`, the script adds `N` to that row's `Quantity` instead and writes no image files. **Commit and push both generated images after a successful new-poster run**, otherwise GitHub Pages will not serve them.
 
 If a thumbnail is missing or corrupt, regenerate it without touching the master images:
 
@@ -111,7 +111,7 @@ cd tools && python build_thumbnails.py
 
 The tool skips valid thumbnails, so it is safe to rerun. Use `--force` to rebuild all thumbnails or `--check` to report problems without writing files.
 
-Before the script works, deploy the updated `gas/Code.gs` as a **new version** of the existing web app. The `/exec` URL stays the same.
+Before the script works, deploy the updated `gas/Code.gs` as a **new version** of the existing web app. The `/exec` URL stays the same. The helper calls an owner-only `check` action before it touches any image files; an older deployment will reject that action safely.
 
 For editing `Year` or existing notes, continue to edit `Sheet1` directly with the private edit link. Front of house staff do not need that link.
 

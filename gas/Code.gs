@@ -7,7 +7,9 @@
  *
  * Script Properties:
  *   BOX_OFFICE_TOKEN - shared PIN used by admin.html for "Give one away".
- *   ADMIN_TOKEN      - separate owner PIN used only to add poster rows.
+ *   ADMIN_TOKEN      - separate owner PIN used to check/add posters.
+ *
+ * doPost actions: give, check (dry-run lookup), add (new row or stock increment).
  *
  * Never put either token in config.js, the frontend, Git, or a tracked script.
  */
@@ -89,13 +91,21 @@ function doPost(e) {
     const payload = JSON.parse(contents);
     const action = payload.action || 'give';
 
-    if (action === 'add') {
+    if (action === 'add' || action === 'check') {
       const expectedAdminToken = PropertiesService
         .getScriptProperties()
         .getProperty(ADMIN_TOKEN_PROPERTY);
 
       if (!expectedAdminToken || payload.token !== expectedAdminToken) {
         return jsonResponse({ ok: false, error: 'Invalid admin PIN' });
+      }
+
+      if (action === 'check') {
+        const checkPayload = Object.assign({}, payload, {
+          action: 'add',
+          dryRun: true
+        });
+        return addPoster(checkPayload);
       }
 
       return addPoster(payload);
@@ -205,6 +215,7 @@ function addPoster(payload) {
   const quantity = payload.quantity === undefined ? 1 : Number(payload.quantity);
   const imageUrl = String(payload.imageUrl || '').trim();
   const notes = String(payload.notes || '').trim();
+  const dryRun = payload.dryRun === true;
 
   if (!title) {
     return jsonResponse({ ok: false, error: 'Missing title' });
@@ -274,6 +285,7 @@ function addPoster(payload) {
     }
 
     const lastRow = sheet.getLastRow();
+    let existingRow = 0;
     if (lastRow >= 2) {
       const existingTitles = sheet
         .getRange(2, columns.title, lastRow - 1, 1)
@@ -281,9 +293,56 @@ function addPoster(payload) {
 
       for (let index = 0; index < existingTitles.length; index += 1) {
         if (String(existingTitles[index][0]).trim() === title) {
-          return jsonResponse({ ok: false, error: 'Poster already exists' });
+          existingRow = index + 2;
+          break;
         }
       }
+    }
+
+    if (existingRow) {
+      const quantityCell = sheet.getRange(existingRow, columns.quantity);
+      const currentQuantity = Number(quantityCell.getValue());
+      if (!Number.isFinite(currentQuantity)) {
+        throw new Error('Quantity is not a number');
+      }
+
+      const newQuantity = Math.max(0, currentQuantity) + quantity;
+      const existingSticker = String(
+        sheet.getRange(existingRow, columns.number).getValue() || ''
+      ).trim() || stickerNumber;
+
+      if (dryRun) {
+        return jsonResponse({
+          ok: true,
+          action: 'check',
+          existing: true,
+          title: title,
+          stickerNumber: existingSticker,
+          quantity: newQuantity
+        });
+      }
+
+      quantityCell.setValue(newQuantity);
+      return jsonResponse({
+        ok: true,
+        action: 'increment',
+        existing: true,
+        title: title,
+        stickerNumber: existingSticker,
+        quantity: newQuantity,
+        added: quantity
+      });
+    }
+
+    if (dryRun) {
+      return jsonResponse({
+        ok: true,
+        action: 'check',
+        existing: false,
+        title: title,
+        stickerNumber: stickerNumber,
+        quantity: quantity
+      });
     }
 
     const row = [];
@@ -303,6 +362,7 @@ function addPoster(payload) {
     return jsonResponse({
       ok: true,
       action: 'add',
+      existing: false,
       title: title,
       stickerNumber: stickerNumber,
       quantity: quantity

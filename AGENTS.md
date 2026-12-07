@@ -171,10 +171,11 @@ Behaviour:
 - `doGet()` returns whitelisted rows as JSON so quantity changes appear immediately; `?action=health` remains a lightweight check.
 - `doPost()` parses a `text/plain` JSON body and dispatches on `action` (default `give`):
   - `action: 'give'` checks `BOX_OFFICE_TOKEN`, finds the exact `Title`, and subtracts `1` from `Quantity`, never below zero;
-  - `action: 'add'` checks `ADMIN_TOKEN`, validates the title/notes/image URL, rejects duplicate titles, and appends a new row.
+  - `action: 'check'` checks `ADMIN_TOKEN` and reports whether an exact title exists without writing anything; used by the local helper before it processes images.
+  - `action: 'add'` checks `ADMIN_TOKEN`, validates the title/notes/image URL, then appends a new row or increases `Quantity` on an exact existing title by the supplied `quantity`.
 - Both write actions use `LockService.getScriptLock().waitLock(10000)` and return `{ ok: true, ... }` or `{ ok: false, error }`.
 
-New rows require a caller-supplied `stickerNumber` (the sticker code patrons request) and accept a non-negative integer `quantity` (default `1`). They have a blank `Year`, with optional `Public Notes`. The giveaway action still touches only `Quantity`.
+New rows require a caller-supplied `stickerNumber` (the sticker code patrons request) and accept a non-negative integer `quantity` (default `1`). They have a blank `Year`, with optional `Public Notes`. An exact existing title is never duplicated; its `Quantity` is increased by the supplied `quantity` instead. The local helper checks first, so an increment run creates no image files and any staged images from a race are discarded. The giveaway action still touches only `Quantity`.
 
 For future code changes, use **Deploy → Manage deployments → Edit → New version → Deploy** so the URL stays the same.
 

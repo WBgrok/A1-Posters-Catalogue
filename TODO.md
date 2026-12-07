@@ -50,12 +50,14 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Generated 57 thumbnails in `assets/posters/thumbs/` and an idempotent `tools/build_thumbnails.py` repair tool.
 - [x] Public cards and admin stock rows load thumbnails; the modal keeps the full-size master.
 - [x] Removed obsolete `In Stock` and `Sticker Colour` handling from Apps Script, frontend, helper tools, and docs.
+- [x] Existing titles passed to `add_poster_local.py` now increase `Quantity`; new images are checked/staged first and discarded on duplicates.
 
 ## Remaining checks
 
-- [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so the updated read/add actions are live and the `/exec` URL stays the same.
+- [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so the updated read/check/add actions are live and the `/exec` URL stays the same.
 - [ ] Set `ADMIN_TOKEN` in Apps Script Script Properties and `ADMIN_PIN` in the ignored local helper.
-- [ ] Test one add-poster run, commit/push both the resized image and thumbnail, and confirm the new row appears after Refresh.
+- [ ] Test one new add-poster run, commit/push both the resized image and thumbnail, and confirm the new row appears after Refresh.
+- [ ] Test one repeat add-poster run and confirm only `Quantity` increases with no new image files.
 - [ ] Commit and push the latest changes.
 - [ ] Open `admin.html` on a phone:
   - enter the PIN;

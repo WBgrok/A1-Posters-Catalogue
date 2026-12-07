@@ -66,14 +66,15 @@ def _save_jpeg(image: Image.Image, destination: Path, max_bytes: int) -> tuple:
         )
 
 
-def make_thumbnail(master: Path, force: bool = False) -> tuple:
+def make_thumbnail(master: Path, force: bool = False, destination: Path = None) -> tuple:
     """Create/repair a thumbnail from an existing master JPEG.
 
     Returns (status, final_size, bytes). Status is 'created', 'updated',
     'skipped', or 'invalid'. Existing thumbnails are skipped unless force=True
     or they are unreadable/truncated, so rerunning the tool is safe.
+    Pass destination to stage a thumbnail before the final file is committed.
     """
-    destination = thumbnail_path(master)
+    destination = destination or thumbnail_path(master)
 
     if destination.exists() and not force:
         try:
