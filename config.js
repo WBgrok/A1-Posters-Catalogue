@@ -3,8 +3,8 @@
  * edit link in this file.
  *
  * dataUrl  = public read-only CSV URL from File → Share → Publish to web.
- * apiUrl   = public Apps Script Web App URL used only for "Give one away".
- *             The script checks the shared PIN stored in Script Properties.
+ * apiUrl   = public Apps Script Web App URL used for live reads and writes.
+ *             Write actions check PINs stored in Script Properties.
  * fallback = local CSV used until dataUrl is set.
  * assetVersion = cache-busting query added to poster images; bump when
  *                replacing image files with the same names.

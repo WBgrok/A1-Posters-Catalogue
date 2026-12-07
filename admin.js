@@ -109,6 +109,9 @@
     return rows.slice(1).map(function (cells) {
       const record = {};
       headers.forEach(function (header, position) {
+        if (!header) {
+          return;
+        }
         record[header] = (cells[position] || '').trim();
       });
       return record;
@@ -158,10 +161,7 @@
   }
 
   function stickerLabel(record) {
-    const colour = record['Sticker Colour'] || '';
-    const number = record['Sticker Number'] || '';
-    const parts = [colour, number ? (colour ? '#' + number : number) : ''].filter(Boolean);
-    return parts.join(' ') || 'P';
+    return record['Sticker Number'] || 'P';
   }
 
   function renderStock() {

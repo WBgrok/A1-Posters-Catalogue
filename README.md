@@ -26,7 +26,7 @@ The published CSV URL and Apps Script URL are both public. The volunteer PIN and
 | :--- | :--- |
 | `index.html` | Public catalogue |
 | `admin.html` | Volunteer page: PIN unlock and giveaway buttons |
-| `app.js` | CSV loading, search, filters, poster modal |
+| `app.js` | CSV loading, search, poster modal |
 | `admin.js` | PIN prompt, stock list, giveaway API calls |
 | `config.js` | Public `dataUrl` and `apiUrl`; no secrets |
 | `styles.css` | ActOne Cinema-inspired styling |
@@ -101,7 +101,7 @@ The helper downloads the image (or reads a local file), resizes it to a maximum 
 
 Passing a local image path works too, e.g. `photo.jpg`, `./images/poster.webp`, `assets/posters/film-title.jpg`, `~/Downloads/poster.png`, or an absolute path. Relative paths are checked from the current working directory first, then the repository root. If the target filename already exists, add `--overwrite` to replace it.
 
-The sticker code is mandatory; pass it as the second argument (for example `P`, `12`, or `A4`). The script adds one row with that `Sticker Number`, blank `Year` and `Sticker Colour`, and your optional notes. Quantity defaults to `1`; use `--quantity N` to set a different non-negative stock count. Titles must be unique. **Commit and push both generated images after a successful run**, otherwise GitHub Pages will not serve them.
+The sticker code is mandatory; pass it as the second argument (for example `P`, `12`, or `A4`). The script adds one row with that `Sticker Number`, a blank `Year`, and your optional notes. Quantity defaults to `1`; use `--quantity N` to set a different non-negative stock count. Titles must be unique. **Commit and push both generated images after a successful run**, otherwise GitHub Pages will not serve them.
 
 If a thumbnail is missing or corrupt, regenerate it without touching the master images:
 
@@ -113,7 +113,7 @@ The tool skips valid thumbnails, so it is safe to rerun. Use `--force` to rebuil
 
 Before the script works, deploy the updated `gas/Code.gs` as a **new version** of the existing web app. The `/exec` URL stays the same.
 
-For editing `Year`, `Sticker Colour`, or existing notes, continue to edit `Sheet1` directly with the private edit link. Front of house staff do not need that link.
+For editing `Year` or existing notes, continue to edit `Sheet1` directly with the private edit link. Front of house staff do not need that link.
 
 ## Public site
 
@@ -130,7 +130,7 @@ Site URL:
 
 Foyer QR codes should point there. Both pages include A–Z jump links at the top for quick navigation. Titles are alphabetised ignoring a leading “The” or “A”, e.g. *The Lost King* is filed under **L**.
 
-The two HTML files load CSS and JavaScript with a `?v=9` suffix. Bump that number in both HTML files when shipping frontend changes so browsers fetch the new files instead of a cached copy. `config.js` also has `assetVersion`, which is appended as `?v=9` to local poster/thumbnail URLs; bump it when replacing image files with the same names.
+The two HTML files load CSS and JavaScript with a `?v=10` suffix. Bump that number in both HTML files when shipping frontend changes so browsers fetch the new files instead of a cached copy. `config.js` also has `assetVersion`, which is appended as `?v=10` to local poster/thumbnail URLs; bump it when replacing image files with the same names.
 
 ## Security notes
 
@@ -146,6 +146,6 @@ The two HTML files load CSS and JavaScript with a `?v=9` suffix. Bump that numbe
 
 - New rows added by the helper default to Quantity `1` and sticker `P`.
 - `Year` values are currently blank and can be filled directly in `Sheet1`.
-- Quantity `0` hides a poster; no `In Stock` column is used.
-- Sticker `P` is the current batch identifier.
+- Quantity `0` hides a poster; no `In Stock` or `Sticker Colour` column is used.
+- `Sticker Number` holds the batch code patrons ask for; `P` is the current code.
 - Press **Refresh** on the public page after a Sheet edit if a change does not appear immediately.

@@ -4,7 +4,6 @@
   const config = window.CATALOGUE_CONFIG || {};
   const searchInput = document.getElementById('search');
   const refreshButton = document.getElementById('refresh');
-  const filters = document.getElementById('filters');
   const alphabet = document.getElementById('alphabet');
   const grid = document.getElementById('grid');
   const status = document.getElementById('status');
@@ -16,7 +15,7 @@
     document.title = config.siteTitle;
   }
 
-  if (!searchInput || !refreshButton || !filters || !alphabet || !grid || !status || !dialog || !dialogBody || !dialogClose) {
+  if (!searchInput || !refreshButton || !alphabet || !grid || !status || !dialog || !dialogBody || !dialogClose) {
     return;
   }
 
@@ -24,7 +23,6 @@
 
   const state = {
     posters: [],
-    activeColour: '',
     lastTrigger: null
   };
 
@@ -105,6 +103,9 @@
     return rows.slice(1).map(function (cells) {
       const record = {};
       headers.forEach(function (header, position) {
+        if (!header) {
+          return;
+        }
         record[header] = (cells[position] || '').trim();
       });
       return record;
@@ -154,16 +155,11 @@
   }
 
   function normalise(record) {
-    const colour = record['Sticker Colour'] || '';
-    const number = record['Sticker Number'] || '';
-    const stickerParts = [colour, number ? (colour ? '#' + number : number) : ''].filter(Boolean);
-
     return {
       title: record.Title || '',
       year: record.Year || '',
       quantity: quantityOf(record.Quantity),
-      colour: colour,
-      sticker: stickerParts.join(' '),
+      sticker: record['Sticker Number'] || '',
       imageUrl: safeImageUrl(record['Image URL']),
       notes: record['Public Notes'] || ''
     };
@@ -178,9 +174,6 @@
 
     return state.posters.filter(function (poster) {
       if (poster.quantity === 0) {
-        return false;
-      }
-      if (state.activeColour && poster.colour !== state.activeColour) {
         return false;
       }
       if (!term) {
@@ -283,36 +276,6 @@
     }
   }
 
-  function buildFilters() {
-    const colours = Array.from(new Set(
-      state.posters.map(function (poster) {
-        return poster.colour;
-      }).filter(Boolean)
-    )).sort();
-
-    filters.replaceChildren();
-    filters.hidden = colours.length === 0;
-
-    if (colours.length === 0) {
-      return;
-    }
-
-    const options = [''].concat(colours);
-    options.forEach(function (colour) {
-      const chip = document.createElement('button');
-      chip.type = 'button';
-      chip.className = 'chip';
-      chip.textContent = colour || 'All colours';
-      chip.setAttribute('aria-pressed', String(state.activeColour === colour));
-      chip.addEventListener('click', function () {
-        state.activeColour = colour;
-        buildFilters();
-        render();
-      });
-      filters.appendChild(chip);
-    });
-  }
-
   function render() {
     const visible = filteredPosters().sort(function (a, b) {
       return sortTitle(a.title).localeCompare(sortTitle(b.title)) || a.title.localeCompare(b.title);
@@ -402,8 +365,6 @@
       state.posters = records.map(normalise).filter(function (poster) {
         return poster.title;
       });
-      state.activeColour = '';
-      buildFilters();
       render();
       scrollToHash();
 

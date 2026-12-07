@@ -196,24 +196,6 @@ button:disabled {
   cursor: wait;
 }
 
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-.chip {
-  padding: 0.45rem 0.8rem;
-  border-radius: 999px;
-  background: var(--brand-dark);
-}
-
-.chip[aria-pressed='true'] {
-  background: var(--accent);
-  color: var(--ink) !important;
-}
-
 .status {
   margin: 1rem 0 0;
   color: var(--muted);

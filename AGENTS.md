@@ -38,7 +38,7 @@ No frameworks, npm build chain, database, or paid service are used.
 | :--- | :--- |
 | `index.html` | Public catalogue page |
 | `admin.html` | Volunteer page: PIN unlock and giveaway buttons |
-| `app.js` | CSV loading, parsing, search, filters, poster modal, refresh |
+| `app.js` | CSV loading, parsing, search, poster modal, refresh |
 | `admin.js` | PIN state, stock list, giveaway API calls |
 | `styles.css` | ActOne Cinema-inspired visual styling |
 | `config.js` | Public `dataUrl`, `apiUrl`, and `localFallback`; no secrets |
@@ -92,12 +92,11 @@ Generated images:
 | `Title` | Text | Yes | Normalised public display title; used as the Apps Script lookup key |
 | `Year` | Text / Number | Yes | Currently blank; volunteers fill in later |
 | `Quantity` | Integer | Yes | `0` hides the poster; `1+` makes it available |
-| `Sticker Colour` | Text | Yes | Currently blank for all rows |
 | `Sticker Number` | Text | Yes | Currently `P` for all rows |
 | `Image URL` | Relative path or HTTPS URL | Yes | Normally `assets/posters/<slug>.jpg` |
 | `Public Notes` | Text | Yes | Short condition or variant notes |
 
-There is deliberately **no `In Stock` column** and **no `Size` column**:
+There is deliberately **no `In Stock` column**, **no `Size` column**, and **no `Sticker Colour` column**:
 
 - Availability is derived solely from `Quantity > 0`.
 - `app.js` ignores any extra columns present in the CSV.
@@ -108,7 +107,7 @@ Current data decisions:
 - `Brides = 2`, `MadFabulous = 2`, `The Lost King = 3`.
 - Zero quantity: `The Fifth Step`, `Stitch Head`, `La Sonnambula (Royal Ballet)`, `Hitpig!`, `Lilo & Stitch`, `How to Blow Up a Pipeline`.
 - `The audience` is excluded from the catalogue.
-- The sticker for this batch is `P`; the public badge reads **“Ask at the desk for: P”**.
+- The sticker for this batch is `P`; the public badge reads **“Sticker (batch): P”**.
 
 ---
 
@@ -124,7 +123,6 @@ Current data decisions:
 - Shows only posters where `Quantity > 0`.
 - Instant client-side search across title, year, sticker code, and public notes.
 - Posters are sorted alphabetically, ignoring a leading “The” or “A”; A–Z jump links scroll to the matching letter group, whose heading is hidden when that letter has no posters.
-- Builds sticker colour filter chips only when at least one colour exists; currently hidden.
 - Renders a responsive poster grid with `loading="lazy"`, `decoding="async"`, and 4:3 landscape tiles whose titles sit beside the image. Cards load the thumbnail derived from the `Image URL` master path.
 - Tap/click opens a modal with the full-size poster, title, optional year, optional notes, and the sticker badge.
 - Blank years are handled as absent; no `undefined` is displayed.
@@ -176,7 +174,7 @@ Behaviour:
   - `action: 'add'` checks `ADMIN_TOKEN`, validates the title/notes/image URL, rejects duplicate titles, and appends a new row.
 - Both write actions use `LockService.getScriptLock().waitLock(10000)` and return `{ ok: true, ... }` or `{ ok: false, error }`.
 
-New rows require a caller-supplied `stickerNumber` (the sticker code patrons request) and accept a non-negative integer `quantity` (default `1`). They have blank `Year` and `Sticker Colour`, with optional `Public Notes`. The giveaway action still touches only `Quantity`.
+New rows require a caller-supplied `stickerNumber` (the sticker code patrons request) and accept a non-negative integer `quantity` (default `1`). They have a blank `Year`, with optional `Public Notes`. The giveaway action still touches only `Quantity`.
 
 For future code changes, use **Deploy → Manage deployments → Edit → New version → Deploy** so the URL stays the same.
 
@@ -219,7 +217,7 @@ Data changes need a Sheet edit or giveaway action only. Frontend or script chang
 ## 9. Guardrails
 
 - **No secrets in Git:** no PINs, passwords, tokens, or private edit links in `config.js`, HTML, JS, CSS, CSVs, or documentation.
-- **Public tab only:** `Sheet1` is published, so it must contain only the seven public fields listed above.
+- **Public tab only:** `Sheet1` is published, so it must contain only the six public fields listed above.
 - **Two PINs:** `BOX_OFFICE_TOKEN` is for giveaways and is asked for at runtime; `ADMIN_TOKEN` is for adding rows and lives only in Apps Script plus the ignored local script.
 - **Safe writes:** the endpoint uses a script lock and exact-title matching.
 - **URL hygiene:** only `https://` or same-origin relative `assets/` paths may be assigned to `img.src`; card/stock images use `assets/posters/thumbs/`, while the modal uses the master.

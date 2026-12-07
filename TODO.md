@@ -23,7 +23,7 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Read the original `AGENTS.md`, then updated it to match the current implementation.
 - [x] Moved raw XLSX internals to `raw_export/` and ignored them; files remain locally.
 - [x] Confirmed live tab name `Sheet1`.
-- [x] Confirmed sticker `P`; `Sticker Colour` blank, `Sticker Number = P`.
+- [x] Confirmed sticker `P`; `Sticker Number = P`. `Sticker Colour` was removed from the Sheet.
 - [x] Excluded `The audience`.
 - [x] Normalised display titles.
 - [x] Left all `Year` values blank for later direct Sheet editing.
@@ -49,10 +49,11 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 - [x] Added `tools/sync_sheet1.py` and wired promo generation to refresh before building.
 - [x] Generated 57 thumbnails in `assets/posters/thumbs/` and an idempotent `tools/build_thumbnails.py` repair tool.
 - [x] Public cards and admin stock rows load thumbnails; the modal keeps the full-size master.
+- [x] Removed obsolete `In Stock` and `Sticker Colour` handling from Apps Script, frontend, helper tools, and docs.
 
 ## Remaining checks
 
-- [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so `doGet` serves live JSON.
+- [ ] Redeploy `gas/Code.gs` as a **new version** of the existing deployment so the updated read/add actions are live and the `/exec` URL stays the same.
 - [ ] Set `ADMIN_TOKEN` in Apps Script Script Properties and `ADMIN_PIN` in the ignored local helper.
 - [ ] Test one add-poster run, commit/push both the resized image and thumbnail, and confirm the new row appears after Refresh.
 - [ ] Commit and push the latest changes.
@@ -69,7 +70,6 @@ The published CSV URL and Apps Script URL are public configuration in `config.js
 ## Later improvements
 
 - [ ] Fill in `Year` directly in `Sheet1` when confirmed.
-- [ ] Add colour stickers later if needed; the public frontend already supports optional colour chips.
 - [ ] Add an undo/`+1` action only if volunteers request it.
 
 ## Definition of done

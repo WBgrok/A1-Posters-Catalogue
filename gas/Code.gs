@@ -45,7 +45,6 @@ function readPosters() {
     title: headers.indexOf('Title') + 1,
     year: headers.indexOf('Year') + 1,
     quantity: headers.indexOf('Quantity') + 1,
-    colour: headers.indexOf('Sticker Colour') + 1,
     number: headers.indexOf('Sticker Number') + 1,
     image: headers.indexOf('Image URL') + 1,
     notes: headers.indexOf('Public Notes') + 1
@@ -72,7 +71,6 @@ function readPosters() {
         Title: title,
         Year: cellText(row, columns.year),
         Quantity: Number(cellText(row, columns.quantity)) || 0,
-        'Sticker Colour': cellText(row, columns.colour),
         'Sticker Number': cellText(row, columns.number),
         'Image URL': cellText(row, columns.image),
         'Public Notes': cellText(row, columns.notes)
@@ -261,13 +259,12 @@ function addPoster(payload) {
       title: headers.indexOf('Title') + 1,
       year: headers.indexOf('Year') + 1,
       quantity: headers.indexOf('Quantity') + 1,
-      colour: headers.indexOf('Sticker Colour') + 1,
       number: headers.indexOf('Sticker Number') + 1,
       image: headers.indexOf('Image URL') + 1,
       notes: headers.indexOf('Public Notes') + 1
     };
 
-    const required = ['title', 'year', 'quantity', 'colour', 'number', 'image', 'notes'];
+    const required = ['title', 'year', 'quantity', 'number', 'image', 'notes'];
     const missing = required.filter(function (name) {
       return !columns[name];
     });
@@ -297,7 +294,6 @@ function addPoster(payload) {
     row[columns.title - 1] = title;
     row[columns.year - 1] = '';
     row[columns.quantity - 1] = quantity;
-    row[columns.colour - 1] = '';
     row[columns.number - 1] = stickerNumber;
     row[columns.image - 1] = imageUrl;
     row[columns.notes - 1] = notes;

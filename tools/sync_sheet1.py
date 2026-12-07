@@ -4,7 +4,7 @@
 By default this reads the live JSON from config.js -> apiUrl (Apps Script
 doGet). If that is unavailable it falls back to the published CSV at
 config.js -> dataUrl. The result overwrites migration/sheet1_import.csv using
-the standard seven public columns.
+the standard six public columns.
 
 No PIN or private edit link is needed; both sources are public read-only URLs.
 """
@@ -28,7 +28,6 @@ HEADERS = [
     "Title",
     "Year",
     "Quantity",
-    "Sticker Colour",
     "Sticker Number",
     "Image URL",
     "Public Notes",
